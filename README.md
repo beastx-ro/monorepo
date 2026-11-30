@@ -17,11 +17,30 @@ Prerequisites: Docker and VS Code with the **Dev Containers** extension. You don
    stored in the `beastx-monorepo-codex-home` volume and survive container rebuilds. If the browser sign-in can't reach
    the container (port 1455 busy on the host), run `codex login --device-auth` in the container terminal instead.
 
+### GitHub account and git identity
+
+The container can use a dedicated GitHub account, independent of what your host git is signed in to. Export these on
+the host (e.g. in `~/.zshrc`) and restart VS Code so it picks them up:
+
+```sh
+export BEASTX_GH_TOKEN=github_pat_...            # fine-grained PAT, scoped to beastx-ro repos
+export BEASTX_GIT_USER_NAME="Your Name"
+export BEASTX_GIT_USER_EMAIL="you@example.com"
+```
+
+Inside the container the token is `GH_TOKEN` (used by `gh`), and git uses it for `https://github.com` through
+`gh auth git-credential`. Name and email become the global git identity. Unset variables are ignored and the defaults
+apply. They're applied on every container start (`.devcontainer/post-start.sh`), so after changing them run
+**Dev Containers: Rebuild Container** (or restart it) for `remoteEnv` to refresh.
+
+Any process in the container (including Codex) can read the token, so keep its scope minimal.
+
 Notes:
 
 - Don't use **Reopen in Container** on a local clone — that bind-mounts the folder from your machine.
 - Your work exists only inside the source volume: commit and push regularly. Deleting the volume deletes unpushed work.
-- VS Code still forwards your git credentials / SSH agent into the container so `git push` works; nothing is mounted.
+- Without `BEASTX_GH_TOKEN`, VS Code forwards your host git credentials into the container instead; nothing is mounted
+  either way.
 
 ## Layout
 

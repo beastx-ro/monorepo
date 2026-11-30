@@ -19,10 +19,12 @@
     "NX_NO_CLOUD": "true"
   },
 
+  // gh and git use the GitHub token from BEASTX_GH_TOKEN on the host, and git commits as
+  // BEASTX_GIT_USER_NAME / BEASTX_GIT_USER_EMAIL, when they are set (see post-start.sh).
   "remoteEnv": {
     "GH_TOKEN": "${localEnv:BEASTX_GH_TOKEN}",
-    "DEVCONTAINER_GIT_USER_NAME": "${localEnv:BEASTX_GIT_USER_NAME}",
-    "DEVCONTAINER_GIT_USER_EMAIL": "${localEnv:BEASTX_GIT_USER_EMAIL}"
+    "BEASTX_GIT_USER_NAME": "${localEnv:BEASTX_GIT_USER_NAME}",
+    "BEASTX_GIT_USER_EMAIL": "${localEnv:BEASTX_GIT_USER_EMAIL}"
   },
 
   // Codex "Sign in with ChatGPT" redirects to localhost:1455 inside the container.
@@ -32,7 +34,7 @@
   },
 
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "postStartCommand": "if codex login status >/dev/null 2>&1; then codex remote-control start; fi",
+  "postStartCommand": "bash .devcontainer/post-start.sh",
 
   "customizations": {
     "vscode": {

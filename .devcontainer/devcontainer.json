@@ -19,6 +19,12 @@
     "NX_NO_CLOUD": "true"
   },
 
+  "remoteEnv": {
+    "GH_TOKEN": "${localEnv:BEASTX_GH_TOKEN}",
+    "DEVCONTAINER_GIT_USER_NAME": "${localEnv:BEASTX_GIT_USER_NAME}",
+    "DEVCONTAINER_GIT_USER_EMAIL": "${localEnv:BEASTX_GIT_USER_EMAIL}"
+  },
+
   // Codex "Sign in with ChatGPT" redirects to localhost:1455 inside the container.
   "forwardPorts": [1455],
   "portsAttributes": {

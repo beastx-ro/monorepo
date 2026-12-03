@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Named volumes are created root-owned; hand the Codex home to the container user.
-sudo chown node:node /home/node/.codex
+# Named volumes are created root-owned; hand the Codex and Claude homes to the container user.
+sudo chown node:node /home/node/.codex /home/node/.claude
 
 # Node >= 25 no longer ships corepack, so install the pinned pnpm directly.
 # The Codex CLI is a fallback for headless sign-in: `codex login --device-auth`.

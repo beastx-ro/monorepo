@@ -10,7 +10,8 @@
   "remoteUser": "node",
 
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
   },
 
   // gh and git use the GitHub token from BEASTX_GH_TOKEN on the host, and git commits as

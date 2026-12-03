@@ -6,6 +6,9 @@
   "image": "mcr.microsoft.com/devcontainers/typescript-node:26",
   "remoteUser": "node",
 
+  // Docker container name (the "name" above is only the label VS Code shows).
+  "runArgs": ["--name", "beastx-monorepo"],
+
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },

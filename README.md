@@ -35,6 +35,12 @@ apply. They're applied on every container start (`.devcontainer/post-start.sh`),
 
 Any process in the container (including Codex) can read the token, so keep its scope minimal.
 
+### Services
+
+The dev container runs with Docker Compose (`.devcontainer/docker-compose.yml`). VS Code attaches to the `app` service;
+add supporting services (databases, queues, ...) to the same file. They share a network, so code in `app` reaches a
+service by its name (e.g. `postgres:5432`). Run **Dev Containers: Rebuild Container** after changing the file.
+
 Notes:
 
 - Don't use **Reopen in Container** on a local clone — that bind-mounts the folder from your machine.
@@ -48,7 +54,7 @@ Notes:
 packages/        # libraries and apps (pnpm workspace packages)
 nx.json          # Nx config (plugins, inferred targets, defaultBase=master)
 tsconfig.base.json
-.devcontainer/   # dev container definition
+.devcontainer/   # dev container definition (Docker Compose)
 ```
 
 ## Common commands

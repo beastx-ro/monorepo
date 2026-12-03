@@ -1,0 +1,22 @@
+# Dev container services. "app" is the workspace container VS Code attaches to;
+# add supporting services (databases, queues, ...) next to it. Services share the
+# Compose network, so "app" reaches them by service name (e.g. postgres:5432).
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/typescript-node:26
+    # Docker container name (devcontainer.json's "name" is only the label VS Code shows).
+    container_name: beastx-monorepo
+    volumes:
+      # Source tree. With "Clone Repository in Container Volume" this is the cloned volume.
+      - ../..:/workspaces:cached
+      # Codex auth/config/history, kept in a container-only volume so sign-in survives rebuilds.
+      - codex-home:/home/node/.codex
+    environment:
+      NX_NO_CLOUD: "true"
+    # Keep the container running so VS Code can attach to it.
+    command: sleep infinity
+
+volumes:
+  codex-home:
+    # Fixed name so the existing volume (and Codex sign-in) is reused.
+    name: beastx-monorepo-codex-home

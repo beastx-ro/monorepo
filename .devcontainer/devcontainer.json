@@ -1,25 +1,16 @@
 // Fully contained setup: nothing is bind-mounted from the host.
 // Open with "Dev Containers: Clone Repository in Container Volume..." so the
 // source code also lives in a Docker volume (see README).
+// The containers (workspace + supporting services) are defined in docker-compose.yml.
 {
   "name": "beastx-monorepo",
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:26",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "remoteUser": "node",
-
-  // Docker container name (the "name" above is only the label VS Code shows).
-  "runArgs": ["--name", "beastx-monorepo"],
 
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
-  },
-
-  "mounts": [
-    // Codex auth/config/history, kept in a container-only volume so sign-in survives rebuilds.
-    "source=beastx-monorepo-codex-home,target=/home/node/.codex,type=volume"
-  ],
-
-  "containerEnv": {
-    "NX_NO_CLOUD": "true"
   },
 
   // gh and git use the GitHub token from BEASTX_GH_TOKEN on the host, and git commits as

@@ -5,7 +5,7 @@
 {
   "name": "beastx-monorepo",
   "dockerComposeFile": "docker-compose.yml",
-  "service": "app",
+  "service": "workspace",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "remoteUser": "node",
 

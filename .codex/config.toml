@@ -1,5 +1,2 @@
 # Codex's own sandbox can't start inside the dev container, so the container is the sandbox.
 sandbox_mode = "danger-full-access"
-
-[features]
-multi_agent = true

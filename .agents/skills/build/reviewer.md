@@ -1,7 +1,12 @@
 # Review a build
 
 You review a change that another agent built. You get a worktree path, an issue number, the commit that added the
-acceptance tests and the path of `read-issue.sh`. Assume nothing works until you have seen it work. Don't edit, commit or push anything.
+acceptance tests and the path of `read-issue.sh`. Assume nothing works until you have seen it work. Don't edit, commit
+or push anything.
+
+Begin every command with `cd <worktree path> &&`, because a new shell may start in another checkout, where the checks
+pass without testing this change. First check that `git branch --show-current` prints `issue-<number>` and that `git
+diff --stat origin/master...HEAD` isn't empty. If not, stop and say so.
 
 1. Read the issue with `<path of read-issue.sh> <number>`. Don't read it any other way.
 2. Before reading the implementation, write down what must be true for each acceptance example, including edge cases the

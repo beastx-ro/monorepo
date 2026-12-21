@@ -48,6 +48,20 @@ Notes:
 - Without `BEASTX_GH_TOKEN`, VS Code forwards your host git credentials into the container instead; nothing is mounted
   either way.
 
+## Building with agents
+
+In Claude Code:
+
+1. `/spec <idea>` asks about the idea, writes a spec with acceptance examples and, once you approve it, opens it as a
+   GitHub issue.
+2. `/build <issue number>` implements the issue in its own worktree: failing tests first, then the code, `pnpm verify`, a
+   review by a separate agent and a pull request.
+3. You review and merge.
+
+`/build` works from `origin/master`, and only reads issues and comments posted by the GitHub account the container is
+signed in to. Anyone with write access to the repository can still edit those. The account's token needs
+read and write access to contents, issues and pull requests.
+
 ## Layout
 
 ```text

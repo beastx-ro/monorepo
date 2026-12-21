@@ -11,5 +11,9 @@ npm install -g "pnpm@${PNPM_VERSION}" @openai/codex
 
 pnpm install --frozen-lockfile
 
+# psql, for looking into the Postgres service.
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends postgresql-client
+
 # Browser for the Playwright e2e tests.
 pnpm exec playwright install --with-deps chromium

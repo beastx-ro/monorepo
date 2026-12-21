@@ -16,8 +16,21 @@ services:
       NX_NO_CLOUD: 'true'
       # Keeps .claude.json inside the volume too (by default it sits at ~/.claude.json).
       CLAUDE_CONFIG_DIR: /home/node/.claude
+      # Read by psql and by Node's pg driver, so both connect without further settings.
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: postgres
     # Keep the container running so VS Code can attach to it.
     command: sleep infinity
+
+  # Development only: a fixed password is fine because no port is published to the host.
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      # Since version 18 the image keeps its data in a folder per major version below this path.
+      - postgres-data:/var/lib/postgresql
 
 volumes:
   codex-home:
@@ -26,3 +39,5 @@ volumes:
   claude-home:
     # Fixed name so the existing volume (and Claude Code sign-in) is reused.
     name: beastx-monorepo-claude-home
+  postgres-data:
+    name: beastx-monorepo-postgres-data

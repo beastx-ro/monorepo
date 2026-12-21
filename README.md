@@ -41,6 +41,9 @@ The dev container runs with Docker Compose (`.devcontainer/docker-compose.yml`).
 add supporting services (databases, queues, ...) to the same file. They share a network, so code in `workspace` reaches a
 service by its name (e.g. `postgres:5432`). Run **Dev Containers: Rebuild Container** after changing the file.
 
+Postgres 18 is included. `PGHOST`, `PGUSER` and `PGPASSWORD` are set in `workspace`, so `psql` connects without options.
+Its data is in the `beastx-monorepo-postgres-data` volume and survives rebuilds. No port is published to the host.
+
 Notes:
 
 - Don't use **Reopen in Container** on a local clone — that bind-mounts the folder from your machine.

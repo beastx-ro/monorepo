@@ -5,6 +5,8 @@
 - Always prefix Nx commands with `pnpm` so the workspace's Nx version is used, not a global one.
 - Use Nx generators (`pnpm nx g ...`) to create projects instead of writing project scaffolding by hand.
 - Don't guess CLI flags: check `--help` first.
+- Postgres runs in the dev container, and the `PG*` environment variables point to it. It is shared by all worktrees, so
+  use a separate database per app and worktree, and drop the ones you no longer need.
 
 ## Definition of done
 

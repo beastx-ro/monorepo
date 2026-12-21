@@ -47,3 +47,10 @@ Thumbs.db
 .nx/self-healing
 .nx/migrate-runs
 .pnpm-store
+
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
+.vitest
+
+# apps
+test-output

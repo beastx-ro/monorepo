@@ -37,8 +37,8 @@ Any process in the container (including Codex) can read the token, so keep its s
 
 ### Services
 
-The dev container runs with Docker Compose (`.devcontainer/docker-compose.yml`). VS Code attaches to the `app` service;
-add supporting services (databases, queues, ...) to the same file. They share a network, so code in `app` reaches a
+The dev container runs with Docker Compose (`.devcontainer/docker-compose.yml`). VS Code attaches to the `workspace` service;
+add supporting services (databases, queues, ...) to the same file. They share a network, so code in `workspace` reaches a
 service by its name (e.g. `postgres:5432`). Run **Dev Containers: Rebuild Container** after changing the file.
 
 Notes:
@@ -48,10 +48,25 @@ Notes:
 - Without `BEASTX_GH_TOKEN`, VS Code forwards your host git credentials into the container instead; nothing is mounted
   either way.
 
+## Building with agents
+
+In Claude Code:
+
+1. `/spec <idea>` asks about the idea, writes a spec with acceptance examples and, once you approve it, opens it as a
+   GitHub issue.
+2. `/build <issue number>` implements the issue in its own worktree: failing tests first, then the code, `pnpm verify`, a
+   review by a separate agent and a pull request.
+3. You review and merge.
+
+`/build` works from `origin/master`, and only reads issues and comments posted by the GitHub account the container is
+signed in to. Anyone with write access to the repository can still edit those. The account's token needs
+read and write access to contents, issues and pull requests.
+
 ## Layout
 
 ```text
 packages/        # libraries and apps (pnpm workspace packages)
+tools/verify.sh  # what `pnpm verify` runs
 nx.json          # Nx config (plugins, inferred targets, defaultBase=master)
 tsconfig.base.json
 .devcontainer/   # dev container definition (Docker Compose)
@@ -60,6 +75,9 @@ tsconfig.base.json
 ## Common commands
 
 ```sh
+# Check everything: formatting, lint, types, tests, build, browser tests
+pnpm verify
+
 # Generate a library
 pnpm nx g @nx/js:lib packages/my-lib
 
@@ -80,5 +98,5 @@ Nx keeps TypeScript project references in sync automatically when running `build
 
 ## CI
 
-`.github/workflows/ci.yml` runs format check, `nx sync:check` and `nx affected` on pushes to `master` and on pull
-requests.
+`.github/workflows/ci.yml` runs `pnpm verify` on pushes to `master` and on pull requests, limited to the projects affected
+by the change.

@@ -10,3 +10,6 @@ PNPM_VERSION="$(node -p "require('./package.json').packageManager.split('@')[1]"
 npm install -g "pnpm@${PNPM_VERSION}" @openai/codex
 
 pnpm install --frozen-lockfile
+
+# Browser for the Playwright e2e tests.
+pnpm exec playwright install --with-deps chromium

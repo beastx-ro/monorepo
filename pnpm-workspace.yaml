@@ -4,3 +4,6 @@ packages:
 allowBuilds:
   '@swc/core': true
   nx: true
+  esbuild: false
+  '@parcel/watcher': false
+  unrs-resolver: false

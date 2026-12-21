@@ -37,8 +37,8 @@ Any process in the container (including Codex) can read the token, so keep its s
 
 ### Services
 
-The dev container runs with Docker Compose (`.devcontainer/docker-compose.yml`). VS Code attaches to the `app` service;
-add supporting services (databases, queues, ...) to the same file. They share a network, so code in `app` reaches a
+The dev container runs with Docker Compose (`.devcontainer/docker-compose.yml`). VS Code attaches to the `workspace` service;
+add supporting services (databases, queues, ...) to the same file. They share a network, so code in `workspace` reaches a
 service by its name (e.g. `postgres:5432`). Run **Dev Containers: Rebuild Container** after changing the file.
 
 Notes:
@@ -52,6 +52,7 @@ Notes:
 
 ```text
 packages/        # libraries and apps (pnpm workspace packages)
+tools/verify.sh  # what `pnpm verify` runs
 nx.json          # Nx config (plugins, inferred targets, defaultBase=master)
 tsconfig.base.json
 .devcontainer/   # dev container definition (Docker Compose)
@@ -60,6 +61,9 @@ tsconfig.base.json
 ## Common commands
 
 ```sh
+# Check everything: formatting, lint, types, tests, build, browser tests
+pnpm verify
+
 # Generate a library
 pnpm nx g @nx/js:lib packages/my-lib
 
@@ -80,5 +84,5 @@ Nx keeps TypeScript project references in sync automatically when running `build
 
 ## CI
 
-`.github/workflows/ci.yml` runs format check, `nx sync:check` and `nx affected` on pushes to `master` and on pull
-requests.
+`.github/workflows/ci.yml` runs `pnpm verify` on pushes to `master` and on pull requests, limited to the projects affected
+by the change.

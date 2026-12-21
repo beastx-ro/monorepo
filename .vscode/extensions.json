@@ -4,6 +4,7 @@
     "openai.chatgpt",
     "nrwl.angular-console",
     "esbenp.prettier-vscode",
-    "editorconfig.editorconfig"
+    "editorconfig.editorconfig",
+    "dbaeumer.vscode-eslint"
   ]
 }

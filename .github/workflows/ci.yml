@@ -33,6 +33,6 @@ jobs:
 
       - uses: nrwl/nx-set-shas@v4
 
-      - run: pnpm nx format:check
-      - run: pnpm nx sync:check
-      - run: pnpm nx affected -t lint test build typecheck e2e
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm verify

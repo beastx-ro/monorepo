@@ -5,3 +5,10 @@
 - Always prefix Nx commands with `pnpm` so the workspace's Nx version is used, not a global one.
 - Use Nx generators (`pnpm nx g ...`) to create projects instead of writing project scaffolding by hand.
 - Don't guess CLI flags: check `--help` first.
+
+## Definition of done
+
+- `pnpm verify` passes. It runs formatting, lint, typecheck, unit tests, build and browser tests, and CI runs the same
+  command. Fix formatting with `pnpm nx format:write`.
+- New behaviour has a test, and anything a user can see or click has one in the app's `e2e/` folder.
+- Never get to green by skipping, deleting or loosening a check. If a check is wrong, say so and explain why.

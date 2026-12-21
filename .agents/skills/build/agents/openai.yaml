@@ -1,0 +1,3 @@
+# Codex settings: only run when the user asks, like disable-model-invocation in SKILL.md.
+policy:
+  allow_implicit_invocation: false

@@ -50,7 +50,8 @@ Notes:
 
 ## Building with agents
 
-In Claude Code:
+In Claude Code (in Codex, type `$spec` and `$build` instead). The skills are in `.agents/skills`, and `.claude/skills` links
+there:
 
 1. `/spec <idea>` asks about the idea, writes a spec with acceptance examples and, once you approve it, opens it as a
    GitHub issue.

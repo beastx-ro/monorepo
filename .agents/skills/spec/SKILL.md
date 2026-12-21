@@ -7,11 +7,8 @@ disable-model-invocation: true
 
 # Spec
 
-Turn this idea into a GitHub issue that an agent with no other context can build correctly:
-
-$ARGUMENTS
-
-If there is no idea above, ask for one. Don't write any code in this skill.
+Turn the idea the user gave with this skill into a GitHub issue that an agent with no other context can build correctly.
+If they gave none, ask for one. Don't write any code in this skill.
 
 ## 1. Understand
 
@@ -62,4 +59,4 @@ Only after they approve, write the title and the text to temporary files and run
 gh issue create --title "$(cat <title file>)" --body-file <text file>
 ```
 
-Finish with the issue link and the command that builds it: `/build <number>`. Don't start building.
+Finish with the issue link and the command that builds it: `/build <number>` in Claude Code, `$build <number>` in Codex. Don't start building.

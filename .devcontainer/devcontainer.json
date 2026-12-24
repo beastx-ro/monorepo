@@ -36,6 +36,7 @@
       "extensions": [
         "openai.chatgpt",
         "nrwl.angular-console",
+        "ms-ossdata.vscode-pgsql",
         "esbenp.prettier-vscode",
         "editorconfig.editorconfig"
       ],

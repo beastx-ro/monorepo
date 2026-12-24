@@ -27,9 +27,14 @@ export class HostLimiter {
     try {
       await previous;
       signal.throwIfAborted();
-      const wait =
-        (this.last.get(key) ?? -Infinity) + intervalMs - performance.now();
-      if (wait > 0) await sleep(wait, undefined, { signal });
+      // A timer can fire a little before performance.now() says the time is up, so check the clock again.
+      const readyAt = (this.last.get(key) ?? -Infinity) + intervalMs;
+      for (
+        let wait = readyAt - performance.now();
+        wait > 0;
+        wait = readyAt - performance.now()
+      )
+        await sleep(wait, undefined, { signal });
     } catch (error) {
       release();
       throw error;

@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { HostLimiter } from './limiter.ts';
 
 test('requests of one host are at least the interval apart, even when sent late', async () => {
@@ -30,4 +30,21 @@ test('an aborted wait gives the turn to the next caller', async () => {
   done();
   await expect(aborted).rejects.toBeDefined();
   (await next)();
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+test('never resolves before the interval is over, even when timers fire early', async () => {
+  // A clock that runs at half speed makes every timer fire early on purpose.
+  const realNow = performance.now.bind(performance);
+  const start = realNow();
+  const clock = () => (realNow() - start) / 2;
+  vi.spyOn(performance, 'now').mockImplementation(clock);
+  const limiter = new HostLimiter();
+  const signal = new AbortController().signal;
+  (await limiter.acquire('host', 20, signal))();
+  const doneAt = clock();
+  const release = await limiter.acquire('host', 20, signal);
+  expect(clock() - doneAt).toBeGreaterThanOrEqual(20);
+  release();
 });

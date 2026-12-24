@@ -1,5 +1,8 @@
 # beastx monorepo Constitution
 
+These are the principles every feature's spec, plan and code are checked against. How to work in the repository
+(commands, Nx, pnpm, Postgres, worktrees) is in `AGENTS.md`, which agents read in every session.
+
 ## Core Principles
 
 ### I. Specs Are the Source of Intent
@@ -17,49 +20,32 @@ folder. After the tests are committed, a test MAY change only when it contradict
 explained in the pull request. Rationale: a test written after the code tends to check what the code does, not what
 the spec asks for.
 
-### III. `pnpm verify` Defines Done
+### III. Checks Don't Move
 
-A change is done only when `pnpm verify` passes: formatting, lint, typecheck, unit tests, build and browser tests, the
-same command CI runs. Nobody gets to green by skipping, deleting or loosening a check, including ignore files, lint
-rules and test configuration. If a check is wrong, say so and explain why instead. Rationale: agents can't be trusted
-to judge their own work, so the checks must not move.
+A change is done only when `pnpm verify` passes. Nobody gets to green by skipping, deleting or loosening a check,
+including ignore files, lint rules and test configuration; if a check is wrong, say so and explain why. What checks or
+steers the agents (`tools/verify.sh`, `.github/`, `.agents/`, `.claude/`, `.codex/`, `.specify/`, `AGENTS.md`, shared
+lint or TypeScript settings) changes only when the spec asks for it or a human approves. Rationale: agents can't be
+trusted to judge their own work, so the checks must not move.
 
-### IV. Workspace Conventions
+### IV. Safe in Public
 
-The repository is an Nx monorepo using pnpm. Tasks MUST run through Nx and be prefixed with `pnpm` (`pnpm nx run`,
-`pnpm nx run-many`, `pnpm nx affected`), projects MUST be created with Nx generators (`pnpm nx g ...`), and CLI flags
-are checked with `--help`, never guessed. Rationale: the same commands work for every project, in every worktree and
-in CI.
-
-### V. Safe by Default
-
-The repository is public: specs, code, tests and output committed to it MUST NOT contain secrets, credentials or
-personal details. Tests MUST NOT call real external services or spend money; they use recorded responses, local
-servers and in-process substitutes. The Postgres service in the dev container is shared by all worktrees, so each app
-and worktree uses its own database and drops it when no longer needed. Rationale: anything committed is published,
-and parallel agents must not interfere with each other.
+The repository is public: specs, code, tests and committed output MUST NOT contain secrets, credentials or personal
+details. Tests MUST NOT call real external services or spend money; they use recorded responses, local servers and
+in-process substitutes. Rationale: anything committed is published, and checks must be free and repeatable.
 
 ## Human Review Points
 
-A human approves, in this order: the spec, the plan, the tasks and the pull request. Anything involving sign-in,
-permissions, money, personal data, database migrations or deleting data is listed in the plan and in the pull request
-for a human to look at. Agents never merge pull requests.
-
-## Agent Workflow
-
-`/spec <idea>` (`$spec` in Codex) creates the feature's worktree and branch `<NNN>-<name>`, and writes and commits the
-spec, plan and tasks with Spec Kit, stopping for approval after each. `/build <NNN>` (`$build`) continues in the same
-worktree: it implements the tasks test-first, runs `pnpm verify`, has a separate agent with a fresh context check the
-code against the spec and review it, and opens the pull request. Agents ask before changing what checks or steers them
-(`tools/verify.sh`, `.github/`, `.agents/`, `.claude/`, `.codex/`, `.specify/`, `AGENTS.md`, shared lint or TypeScript
-settings) unless the spec asks for it.
+A human approves, in this order: the spec, the plan, the tasks and the pull request. The plan lists anything involving
+sign-in, permissions, money, personal data, database migrations or deleting data under "Needs a human look", and the
+pull request repeats it. Agents never merge pull requests.
 
 ## Governance
 
-This constitution and `AGENTS.md` (the runtime guidance agents read in every session) MUST agree; a change to one
-updates the other in the same pull request. Amendments are made with `/speckit-constitution`, reviewed in a pull
-request and versioned semantically: MAJOR for removing or redefining a principle, MINOR for adding a principle or
-section or materially expanding one, PATCH for clarifications. The plan's constitution check and the review in
-`/build` verify compliance; a deviation MUST be justified in the plan and approved by a human.
+This constitution takes precedence over the plan and tasks of any feature. Amendments are made with
+`/speckit-constitution`, reviewed in a pull request and versioned semantically: MAJOR for removing or redefining a
+principle, MINOR for adding a principle or section or materially expanding one, PATCH for clarifications. The plan's
+constitution check and the reviews in `/build` verify compliance; a deviation MUST be justified in the plan and
+approved by a human.
 
 **Version**: 1.0.0 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-24

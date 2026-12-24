@@ -9,8 +9,8 @@
   use a separate database per app and worktree, and drop the ones you no longer need.
 - In a worktree, start Nx commands (including `pnpm verify`) with `unset NX_WORKSPACE_ROOT_PATH &&`. The dev container's
   shells set it to the main checkout, and Nx then acts on that instead.
-- Features are specified in `specs/<NNN>-<name>/` with Spec Kit before they are built, and follow the principles in
-  `.specify/memory/constitution.md`. Keep that file and this one in agreement.
+- Features are specified in `specs/<NNN>-<name>/` with Spec Kit (`/spec`, then `/build`) before they are built. The
+  principles their specs, plans and code are checked against are in `.specify/memory/constitution.md`.
 
 ## Definition of done
 

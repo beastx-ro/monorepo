@@ -64,7 +64,8 @@ and `$build` instead):
    spec and the code.
 3. You review and merge.
 
-The rules every feature follows are in `.specify/memory/constitution.md`, which agrees with `AGENTS.md`. `/spec` doesn't
+The principles every feature is checked against are in `.specify/memory/constitution.md`; how to work in the repo is in
+`AGENTS.md`. `/spec` doesn't
 push, and `/build` only builds features specified in a worktree on this machine. The GitHub account's token needs read
 and write access to contents and pull requests.
 

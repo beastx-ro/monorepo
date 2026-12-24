@@ -1,0 +1,140 @@
+# Feature Specification: Canton Employer Pipeline
+
+**Feature Branch**: `001-canton-employer-pipeline`
+
+**Created**: 2026-12-24
+
+**Status**: Draft
+
+**Input**: User description: "The first step towards a comprehensive directory of Swiss employers and their career pages, starting from the official business register. For one canton, import every registered company, find and verify its official website, find its career page and identify its recruitment platform (ATS), and store the results. Employers matter even when they aren't hiring. Run by the team from the command line, using free lookups only."
+
+## User Scenarios & Testing _(mandatory)_
+
+### User Story 1 - Find the verified websites of a canton's companies (Priority: P1)
+
+A maintainer names a canton. The system imports every company registered there from the official commercial register, then looks for each company's own website with free methods and keeps it only when the site itself shows that it belongs to that company.
+
+**Why this priority**: Everything else in the directory depends on knowing which companies exist and which website is really theirs.
+
+**Independent Test**: Run the pipeline for a canton against a prepared register and prepared websites, and check which companies are stored and which websites are verified.
+
+**Acceptance Scenarios**:
+
+1. **Given** a canton with registered companies of several legal forms, **When** the maintainer runs the pipeline for it, **Then** every one of them is stored once with its register ID, UID, legal name, legal form, address, municipality, canton and purpose (where the register has them), and companies in other cantons are not.
+2. **Given** a candidate website that shows the company's UID on its home, legal notice or contact page, **When** it is checked, **Then** it is stored as the company's verified website, with the page and the rule that verified it.
+3. **Given** a candidate website that shows the company's legal name and postcode together on one of those pages, but no UID, **When** it is checked, **Then** it is stored as verified in the same way.
+4. **Given** a candidate website that shows a different company's UID, or neither the company's UID nor its legal name and postcode, **When** it is checked, **Then** it is stored as "unverified" and is not presented as the company's website.
+5. **Given** a company with no reachable candidate website, **When** it is checked, **Then** its website is "not found" and the company stays in the results.
+
+---
+
+### User Story 2 - Find career pages and recruitment platforms (Priority: P2)
+
+For each company with a verified website, the system finds the career page, whether or not it lists openings, and identifies the recruitment platform behind it.
+
+**Why this priority**: This is what sets the directory apart from a company register, but it needs Story 1's verified websites.
+
+**Independent Test**: Run the pipeline for companies whose prepared websites have different kinds of career pages, and check the stored career pages and platforms.
+
+**Acceptance Scenarios**:
+
+1. **Given** a verified website that links to a career page in German, French, Italian or English, **When** it is checked, **Then** the career page's address is stored, even if the page lists no openings.
+2. **Given** a verified website whose career link leads to another domain, such as a recruitment platform or a parent company, **When** it is checked, **Then** the address it leads to is stored as the career page.
+3. **Given** a career page that is hosted on, embeds or links to a supported recruitment platform, **When** it is checked, **Then** the platform's name is stored.
+4. **Given** a career page with no supported platform, **When** it is checked, **Then** the platform is "not recognised".
+5. **Given** a verified website without a career page, **When** it is checked, **Then** the career page is "not found" and the company stays in the results.
+6. **Given** a company without a verified website, **When** the pipeline runs, **Then** no career page is looked for.
+
+---
+
+### User Story 3 - See and use the results (Priority: P3)
+
+The maintainer sees a summary of how much of the canton was covered and exports the employers, optionally filtered, to inspect them or check them by hand.
+
+**Why this priority**: The team needs the results to judge quality and decide what to build next, but they are only useful once Stories 1 and 2 fill them.
+
+**Independent Test**: With stored results, open the summary and export with and without filters, and compare both with the stored results.
+
+**Acceptance Scenarios**:
+
+1. **Given** a canton that has been processed, **When** the maintainer asks for its summary, **Then** they see the number of companies, and the number and share with a verified website, an unverified website, no website, a career page and each recruitment platform, plus the number not yet checked and the number of failed checks by reason.
+2. **Given** a canton that has been processed, **When** the maintainer exports it, **Then** they get a spreadsheet file with one row per company, including those without a website or career page, with its register details, results, evidence and check dates.
+3. **Given** the filters municipality, legal form, website result, career page result and recruitment platform, **When** the maintainer exports with one or more of them, **Then** only the companies matching all of them are included.
+
+---
+
+### User Story 4 - Stop, resume and refresh (Priority: P4)
+
+A run over a whole canton takes hours. The maintainer can interrupt it and continue later, and can run it again to pick up changes in the register.
+
+**Why this priority**: The first three stories work without it on a small canton, but larger cantons and later updates aren't practical without it.
+
+**Independent Test**: Interrupt a run and resume it, then change the prepared register and run it again, checking what was repeated and what changed.
+
+**Acceptance Scenarios**:
+
+1. **Given** a run that was interrupted, **When** the maintainer runs the same canton again, **Then** it continues with the companies not yet checked and doesn't repeat completed checks.
+2. **Given** a processed canton and a register with new, changed and removed companies, **When** the maintainer runs it again, **Then** new companies are added and checked, changed details are updated, and removed companies are kept but marked "no longer registered" and left out of summaries and exports.
+3. **Given** a processed canton, **When** the maintainer asks for a full recheck, **Then** every registered company is checked again and the new results replace the old ones.
+4. **Given** a company whose legal name or postcode changed in the register, **When** the canton is run again, **Then** its website and career page are checked again.
+
+---
+
+### Edge Cases
+
+- The canton doesn't exist: the pipeline stops, says so and lists the valid cantons.
+- The register can't be reached or returns an incomplete list: the pipeline stops with the reason, and no company is marked "no longer registered".
+- A website times out or returns an error: the reason is stored and the pipeline continues with the next company. The next run tries failed checks again.
+- A website asks automated visitors to stay away: it isn't visited beyond that request, and the result is "not allowed".
+- A website shows almost no content without running its scripts: the result is "needs a browser", not "not found".
+- A candidate address leads to a parked domain, business directory or social network: it is never verified.
+- Several companies in a group share one website: it can be verified for each company that meets the rules on its own.
+- A candidate address points to a private or local network, directly or through a redirect: it is never visited.
+
+## Requirements _(mandatory)_
+
+### Functional Requirements
+
+- **FR-001**: The system MUST import every company of all legal forms registered in a canton the maintainer names, from the official Swiss commercial register.
+- **FR-002**: The system MUST identify a company by its register ID, so that importing it again never creates a duplicate.
+- **FR-003**: The system MUST look for company websites using only free methods and MUST NOT make any paid request.
+- **FR-004**: The system MUST verify a website only when its home, legal notice or contact page shows the company's UID, or its legal name together with its postcode, and shows no conflicting UID as the site owner's. It MUST store the page and rule that verified it.
+- **FR-005**: The system MUST keep unverified websites separate from verified ones and never look for career pages on them.
+- **FR-006**: The system MUST find career pages linked from verified websites in German, French, Italian and English, including on other domains.
+- **FR-007**: The system MUST recognise at least these recruitment platforms: Refline, Umantis, SuccessFactors, Workday, softgarden, Teamtailor, Personio, SmartRecruiters, Greenhouse and Lever.
+- **FR-008**: The system MUST store the outcome of every check with its date and, when it failed, the reason.
+- **FR-009**: The system MUST identify itself as an automated visitor, respect websites' crawling rules, visit a website at most once per second, visit at most 10 pages per company and give up on a page after 10 seconds.
+- **FR-010**: The system MUST resume interrupted runs, retry failed checks on the next run and recheck everything on request, as described in Story 4.
+- **FR-011**: Users MUST be able to see a coverage summary per canton and export its companies as a spreadsheet file, with the filters in Story 3.
+- **FR-012**: Summaries and exports MUST name the commercial register as the source of the company data.
+- **FR-013**: The system MUST NOT store page contents, or contact details or names of people found on websites.
+- **FR-014**: The system MUST show progress during a run: companies done, companies left and failures.
+
+### Key Entities
+
+- **Company**: A legal entity in the commercial register, identified by its register ID, with UID, legal name, legal form, address, municipality, canton, purpose and whether it is still registered.
+- **Website result**: The outcome of looking for a company's website: address, outcome (verified, unverified, not found, not allowed, needs a browser, failed), evidence, reason and date.
+- **Career page result**: The outcome of looking for a career page on a verified website: address, outcome, recruitment platform, reason and date.
+- **Run**: One execution for a canton, with its start, end, progress and status.
+
+## Success Criteria _(mandatory)_
+
+### Measurable Outcomes
+
+- **SC-001**: 100% of the companies the register lists for the canton are in the results, each exactly once.
+- **SC-002**: In a hand-checked random sample of 100 verified websites, at least 95 belong to the company.
+- **SC-003**: In a hand-checked random sample of 100 stored career pages, at least 90 are the employer's career page.
+- **SC-004**: A canton with 7,000 companies is processed within 24 hours, without anyone attending to it.
+- **SC-005**: Processing a canton costs nothing in fees for external services.
+- **SC-006**: From the summary alone, the team can state what share of the canton's companies has a verified website and a career page.
+
+## Assumptions
+
+- The users are members of the team who run commands in the dev environment. There are no accounts, permissions or hosting.
+- The canton is chosen per run. The first real run is Schaffhausen, with about 6,700 registered companies on 2026-12-24: small enough to process in a day and large enough to be informative.
+- A company belongs to the canton of its registered seat. Branches elsewhere aren't covered separately.
+- The register doesn't include employers that aren't required to register, such as many public bodies, associations and small sole proprietorships. They are missing from the results.
+- The register doesn't say whether a company has employees, so the results include companies that will never hire, such as holding companies.
+- There is no target for the share of websites found, because free methods haven't been measured on this data. The first run provides that number.
+- Company names in the register can contain people's names, as with sole proprietorships. Results stay in the team's own environment, and none are committed to the public repository.
+- Out of scope: a website or public search, extracting or monitoring job openings, scheduled runs, industry and company size, paid lookups, running websites' scripts in a browser and integration with First 2 Apply.

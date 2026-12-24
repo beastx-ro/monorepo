@@ -13,12 +13,12 @@ case and printed in upper case.
 
 ## Exit codes
 
-| Code | Meaning                                                                                                                                    |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0    | done                                                                                                                                       |
-| 1    | stopped: register or Wikidata unreachable or incomplete, database error, another run of the canton in progress, canton never run (summary) |
-| 2    | usage: unknown command or option, missing argument, unknown canton                                                                         |
-| 130  | interrupted with Ctrl-C or SIGTERM                                                                                                         |
+| Code | Meaning                                                                                                                      |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 0    | done                                                                                                                         |
+| 1    | stopped: register or Wikidata unreachable or incomplete, database error, another run in progress, canton never run (summary) |
+| 2    | usage: unknown command or option, missing argument, unknown canton                                                           |
+| 130  | interrupted with Ctrl-C or SIGTERM                                                                                           |
 
 ## Errors common to all commands
 
@@ -56,7 +56,8 @@ stderr, in this order (`<C>` is the canton code; numbers are plain integers):
 - Register unreachable, incomplete list or Wikidata unreachable: `<C>: stopped: <reason>`, exit 1, and no company is
   changed (edge case). `<reason>` is one of `register unreachable (<detail>)`, `register list incomplete (<got> of
 <expected> companies)`, `Wikidata unreachable (<detail>)`.
-- Another run of the canton in progress: `<C>: another run of this canton is in progress`, exit 1.
+- Another run in progress on the same database, whatever its canton: `<C>: another run is in progress`, exit 1. `summary` works during a run.
+- The run's lock is lost, for example because its database connection ended: `<C>: stopped: <reason>`, exit 1, and nothing more is stored.
 
 ## `summary <canton>`
 

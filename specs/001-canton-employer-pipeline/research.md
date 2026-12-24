@@ -230,7 +230,7 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
   missing (connecting to `postgres` to do so) and applies pending migrations.
 - **Migrations**: numbered SQL files in `src/store/migrations/`, applied in order inside one transaction under a
   Postgres advisory lock and recorded in `schema_migrations`. There is one migration, `0001_initial.sql`, in this feature.
-- **Runs**: a session-level advisory lock per canton prevents two runs of one canton at once. Postgres releases it when
+- **Runs**: one session-level advisory lock for all cantons prevents two runs at once, because the rate limit per host is kept in the process. Postgres releases it when
   the process dies, so a crashed run never blocks the next.
 - **Alternatives considered**: An ORM or migration tool (node-pg-migrate, Kysely, Drizzle) is more than one table set
   and one migration needs.

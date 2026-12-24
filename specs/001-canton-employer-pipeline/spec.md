@@ -15,6 +15,7 @@
 - Q: If a subsidiary appears only on its parent group's site, does that site count as its verified website? → A: Yes, as a separate "group website" result, if it shows the subsidiary's legal name together with its postcode. Career pages are looked for and the summary counts these separately.
 - Q: Are companies in liquidation checked for websites and career pages? → A: No. They are imported and marked "in liquidation", but not checked. They are left out of the coverage percentages and their number is shown separately.
 - Q: Does a company keep its last good result when a recheck fails for a temporary reason? → A: Yes, with its original date and the failed recheck recorded next to it. The next run tries again. A completed check always replaces the old result, even if it finds nothing.
+- Q: May runs of two cantons overlap? → A: No. Only one run at a time, so that the limit of one visit per second holds for websites that companies of both cantons use.
 - Q: Is a spreadsheet export needed? → A: No. The results stay in the database, and the summary shows the coverage.
 
 ## User Scenarios & Testing _(mandatory)_
@@ -94,7 +95,7 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 ### Edge Cases
 
 - The canton doesn't exist: the pipeline stops, says so and lists the valid cantons.
-- Another run of the same canton is still in progress: the second run is refused with a message and changes nothing.
+- Another run is still in progress, of the same or another canton: the second run is refused with a message and changes nothing. Websites shared by companies of two cantons are then never visited faster than FR-010 allows.
 - The register can't be reached or returns an incomplete list: the pipeline stops with the reason, and no company is marked "no longer registered".
 - A website times out or returns an error: the reason is stored, any earlier result is kept, and the pipeline continues with the next company. The next run tries failed checks again.
 - A website asks automated visitors to stay away: it isn't visited beyond that request, and the result is "not allowed".

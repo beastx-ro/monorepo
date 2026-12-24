@@ -154,9 +154,9 @@ A completed check always replaces the old result, even when it finds nothing (US
 
 ### Runs
 
-- `run` takes a session-level advisory lock for the canton. If another process holds it, the command stops with exit
+- `run` takes one session-level advisory lock, the same for all cantons. If another process holds it, the command stops with exit
   code 1.
-- A run row with status `running` whose lock nobody holds was left by a process that died. The next run marks it
+- A run row with status `running` whose lock nobody holds was left by a process that died. The next run, of any canton, marks it
   `interrupted` before starting its own.
 - Ctrl-C (SIGINT) or SIGTERM: no new company starts, requests in flight are aborted, checks that didn't complete leave no trace, the run is marked `interrupted` and the command exits with code 130. Running again continues with the companies
   still due (US4/AC1), including a recheck that was interrupted, because the due flags persist.

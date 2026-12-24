@@ -53,33 +53,40 @@ Notes:
 
 ## Building with agents
 
-Features are built spec-first with [Spec Kit](https://github.com/github/spec-kit). In Claude Code (in Codex, type `$spec`
-and `$build` instead):
+Features are built spec-first with [Spec Kit](https://github.com/github/spec-kit), and Claude Code and Codex check each
+other's work: the agent you are talking to writes the specs and the code, and "the other agent" (Codex if you use Claude
+Code, Claude Code if you use Codex) writes the tests and reviews. Both need to be signed in, and the models are set in
+`AGENTS.md`. In Claude Code (in Codex, type `$spec` and `$build` instead):
 
 1. `/spec <idea>` creates a worktree and a branch `<NNN>-<name>` for the feature, then writes `specs/<NNN>-<name>/`
    with Spec Kit: the spec (what and why), your answers to its questions, the plan (how) and the tasks. It stops for your
-   approval after each one and commits it.
-2. `/build <NNN>` continues in the same worktree: failing tests first, then the tasks, `pnpm verify`, a check of the code
-   against the spec and a code review, each by a separate agent with a fresh context, and a pull request with both the
-   spec and the code.
+   approval after each one and commits it. The other agent checks the spec, plan and tasks for consistency before you
+   approve the tasks.
+2. `/build <NNN>` continues in the same worktree. The other agent writes the acceptance tests first and proves they
+   fail; the agent you are talking to implements the tasks without changing those tests, runs `pnpm verify` and has a
+   fresh subagent check the code against the spec; then the other agent reviews the code. It ends with a pull request
+   holding both the spec and the code.
 3. You review and merge.
 
 The principles every feature is checked against are in `.specify/memory/constitution.md`; how to work in the repo is in
 `AGENTS.md`. `/spec` doesn't
-push, and `/build` only builds features that `/spec` created and you approved on this machine, as recorded in the local
-git config. The GitHub account's token needs read and write access to contents and pull requests.
+push, and `/build` only builds features that `/spec` created and you approved on this machine, as recorded in local refs
+under `refs/speckit/`, which are never pushed. The GitHub account's token needs read and write access to contents and
+pull requests.
 
 The Spec Kit commands (`/speckit-specify`, `/speckit-plan` and so on) can also be used on their own. They are in
 `.agents/skills/speckit-*`, installed with Spec Kit's Claude Code integration; Codex reads the same files. The
 `specify` CLI that installs and upgrades them is set up in the dev container, pinned in `.devcontainer/post-create.sh`.
-To upgrade, on a branch:
+To upgrade, on a branch with no uncommitted changes:
 
 ```sh
+git log --oneline master -- .specify ':!.specify/memory/constitution.md' '.agents/skills/speckit-*'   # only Spec Kit installs
 uv tool install --force specify-cli==<version>   # and update SPECIFY_VERSION in post-create.sh
 specify init --here --force --integration claude --script sh --non-interactive
 git diff   # Spec Kit's files only; the constitution, specs/ and our skills should be untouched
 ```
 
+`--force` overwrites Spec Kit's files without asking, so the first command checks that nobody changed them here.
 `specify integration upgrade claude` alone refreshes only the skills, not the scripts and templates they use.
 
 Spec Kit's installed files are left out of `pnpm nx format:check`, because the upgrade compares them with the versions

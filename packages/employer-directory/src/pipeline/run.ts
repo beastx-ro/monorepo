@@ -18,8 +18,8 @@ import {
   saveProgress,
   startRun,
 } from '../store/runs.ts';
-import { lockCanton } from '../store/store.ts';
-import type { CantonLock } from '../store/store.ts';
+import { lockRun } from '../store/store.ts';
+import type { RunLock } from '../store/store.ts';
 import type { Store } from '../store/store.ts';
 import { isAbort } from '../web/crawl-stop.ts';
 import { createCrawler } from '../web/crawler.ts';
@@ -36,8 +36,8 @@ class LockLost extends Error {
   }
 }
 
-/** Stops the run before anything is written when the canton's lock is gone. */
-function assertHeld(lock: CantonLock): void {
+/** Stops the run before anything is written when the run's lock is gone. */
+function assertHeld(lock: RunLock): void {
   if (lock.lost !== null) throw new LockLost(lock.lost);
 }
 
@@ -50,7 +50,7 @@ async function checkOne(
   store: Store,
   deps: Dependencies,
   crawler: Crawler,
-  lock: CantonLock,
+  lock: RunLock,
   websites: ReadonlyMap<string, readonly string[]>,
   company: DueCompany,
   signal: AbortSignal,
@@ -115,17 +115,17 @@ export async function runCanton(
   recheck: boolean,
 ): Promise<number> {
   const log = (text: string) => deps.stderr(`${canton}: ${text}`);
-  const acquired = await lockCanton(store, canton);
+  const acquired = await lockRun(store);
   if (!acquired) {
-    log('another run of this canton is in progress');
+    log('another run is in progress');
     return 1;
   }
-  const lock: CantonLock = acquired;
+  const lock: RunLock = acquired;
   const tally: Tally = { done: 0, failed: 0 };
   let toCheck = 0;
   let runId: number | null = null;
   try {
-    await markAbandonedRuns(store, canton, deps.now());
+    await markAbandonedRuns(store, deps.now());
     assertHeld(lock);
     runId = await startRun(store, canton, recheck, deps.now());
     const id = runId;

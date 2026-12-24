@@ -19,8 +19,7 @@ node packages/employer-directory/src/bin.ts --help
   up. `--recheck` checks every company again.
 - `summary SH` prints how much of the canton is covered. Companies in liquidation are counted but not checked.
 
-The canton is a two-letter code (`SH`), in any case. Exit codes: 0 done, 1 stopped (register or Wikidata unreachable, a
-run of the canton already in progress, no results yet), 2 usage error, 130 interrupted.
+The canton is a two-letter code (`SH`), in any case. Exit codes: 0 done, 1 stopped (register or Wikidata unreachable, another run already in progress, no results yet), 2 usage error, 130 interrupted.
 
 A run visits company websites: one request per second per host, at most 10 pages per company, `robots.txt` respected,
 private networks never contacted. It identifies itself as

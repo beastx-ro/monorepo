@@ -108,8 +108,8 @@ export async function openStore(database: string): Promise<Store> {
 
 const LOCK_KEEPALIVE_MS = 15_000;
 
-/** A held advisory lock for a canton. `lost` is set, and `signal` aborted, when its connection ends. */
-export interface CantonLock {
+/** The held advisory lock of a run. `lost` is set, and `signal` aborted, when its connection ends. */
+export interface RunLock {
   /** Aborted as soon as the lock is lost. */
   readonly signal: AbortSignal;
   /** Why the lock was lost, or null while it is held. */
@@ -118,13 +118,10 @@ export interface CantonLock {
 }
 
 /**
- * A connection of its own that holds a session-level advisory lock for the canton while it is open. The connection
+ * A connection of its own that holds the session-level advisory lock of runs, the same for all cantons, while it is open. The connection
  * is kept busy so that the server's idle session timeout doesn't close it, and its loss is reported through the lock.
  */
-export async function lockCanton(
-  store: Store,
-  canton: string,
-): Promise<CantonLock | null> {
+export async function lockRun(store: Store): Promise<RunLock | null> {
   const client = new pg.Client({
     database: databaseOf(store),
     keepAlive: true,
@@ -140,16 +137,16 @@ export async function lockCanton(
     controller.abort();
   };
   client.on('error', (error) =>
-    lose(`the lock of this canton was lost: ${error.message}`),
+    lose(`the lock of runs was lost: ${error.message}`),
   );
-  client.on('end', () => lose('the lock of this canton was lost'));
+  client.on('end', () => lose('the lock of runs was lost'));
   await client.connect();
   try {
     // An idle session timeout would close the connection and release the lock; a user may switch it off for itself.
     await client.query('SET idle_session_timeout = 0').catch(() => undefined);
     const { rows } = await client.query<{ locked: boolean }>(
-      'SELECT pg_try_advisory_lock(hashtext($1), hashtext($2)) AS locked',
-      ['employer-directory', canton],
+      'SELECT pg_try_advisory_lock(hashtext($1)) AS locked',
+      ['employer-directory'],
     );
     if (!rows[0]?.locked) {
       releasing = true;
@@ -165,7 +162,7 @@ export async function lockCanton(
     client
       .query('SELECT 1')
       .catch((error: Error) =>
-        lose(`the lock of this canton was lost: ${error.message}`),
+        lose(`the lock of runs was lost: ${error.message}`),
       );
   }, LOCK_KEEPALIVE_MS);
   timer.unref();

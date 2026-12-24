@@ -164,7 +164,7 @@
 The review found that runs of two cantons can visit a shared website faster than FR-010 allows. The user decided that only one run may be in progress.
 
 - [x] T056 (tests role) Change the tests of the refused second run to the new rule and message in contracts/cli.md, and test that a run of another canton is refused too and that a run left behind by another canton is marked `interrupted`, in `src/acceptance/us4-resume.spec.ts` and `e2e/cli.spec.ts`
-- [ ] T057 Use one lock for all cantons in `src/store/store.ts` and `src/pipeline/run.ts`, mark abandoned runs of every canton in `src/store/runs.ts`, and update `README.md`
+- [x] T057 Use one lock for all cantons in `src/store/store.ts` and `src/pipeline/run.ts`, mark abandoned runs of every canton in `src/store/runs.ts`, and update `README.md`
 
 The real run in quickstart.md section 2 visits company websites, so the user starts it after merging. It measures SC-002 to SC-004 and is not a task here.
 

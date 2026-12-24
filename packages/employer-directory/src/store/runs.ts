@@ -17,16 +17,15 @@ export interface RunRecord {
   reason: string | null;
 }
 
-/** Runs that say `running` while their canton's lock was free were left by a process that died. */
+/** Runs that say `running` while the lock of runs was free were left by a process that died. */
 export async function markAbandonedRuns(
   store: Store,
-  canton: CantonCode,
   now: Date,
 ): Promise<void> {
   await poolOf(store).query(
-    `UPDATE runs SET status = 'interrupted', ended_at = $2
-      WHERE canton = $1 AND status = 'running'`,
-    [canton, now],
+    `UPDATE runs SET status = 'interrupted', ended_at = $1
+      WHERE status = 'running'`,
+    [now],
   );
 }
 

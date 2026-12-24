@@ -27,7 +27,6 @@
     "src/**/*.test.js",
     "src/**/*.spec.js",
     "src/**/*.test.jsx",
-    "src/**/*.spec.jsx",
-    "src/testing/**"
+    "src/**/*.spec.jsx"
   ]
 }

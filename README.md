@@ -66,7 +66,7 @@ coordinates and talks to you; each role runs headless, with the agent, model and
 | review    | other         | `opus`, high     | `gpt-6.3-astra`, high |
 
 "Same" is the tool you use and "other" the other one, so Claude Code and Codex check each other's work. Both need to be
-installed and signed in (`node packages/workflow/src/cli.ts agents --me claude` shows it). To change a role on your machine only,
+installed and signed in (`node packages/workflow/src/run-role.ts --me claude --check` shows it). To change a role on your machine only,
 put the entries to override in `.agents/agents.local.json`, for example
 `{"roles": {"tests": {"claude": {"model": "opus"}}}}`.
 
@@ -82,8 +82,7 @@ In Claude Code (in Codex, type `$spec` and `$build` instead):
 3. You review and merge.
 
 The principles every feature is checked against are in `.specify/memory/constitution.md`; how to work in the repo is in
-`AGENTS.md`. `/spec` doesn't push, and `/build` only builds features that `/spec` created and you approved on this
-machine. The GitHub account's token needs read and write access to contents and
+`AGENTS.md`. `/spec` doesn't push, and `/build` only builds features whose tasks you approved. The GitHub account's token needs read and write access to contents and
 pull requests.
 
 The Spec Kit commands (`/speckit-specify`, `/speckit-plan` and so on) can also be used on their own. They are in
@@ -101,23 +100,13 @@ git diff   # Spec Kit's files only; the constitution, specs/ and our skills shou
 `--force` overwrites Spec Kit's files without asking, so the first command checks that nobody changed them here.
 `specify integration upgrade claude` alone refreshes only the skills, not the scripts and templates they use.
 
-### The workflow script
-
-`packages/workflow` does the bookkeeping, so that the skills only decide what to run and what to ask you
-(`node packages/workflow/src/cli.ts --help` lists its commands):
-
-- It runs one role at a time and compares the worktree before and after. The implementer can't change the acceptance
-  tests or their setup, the reviewer can't change anything, and nobody can change what checks or steers the agents. Only
-  the script commits.
-- Rejecting a run never deletes work: whatever was there is saved under `refs/speckit/<NNN>-<name>/attempts/` first.
-  `git show <ref>` shows it.
-- `ready` refuses to publish unless this exact commit passed `pnpm verify` and was reviewed.
-- It keeps its records, with every prompt, report and log, in `.git/speckit/<NNN>-<name>/`. They stay on this machine;
-  `cleanup` deletes them with the worktree and the branch.
+`packages/workflow/src/run-role.ts` runs a role. The run fails if a role changed what checks or steers the agents, if
+anyone but the tests role changed the committed tests, or if a checking role changed anything. It undoes nothing: the
+coordinator looks at what happened and uses git.
 
 The roles run without a sandbox, because Codex's can't start in the dev container, and without GitHub credentials: the
-script removes the token, the global git config (where VS Code's forwarded credential helper lives) and the SSH
-agent. That keeps them from pushing by accident, but it isn't isolation: they can read every file the container user
+script removes the token, the global git config (where VS Code's forwarded credential helper lives) and the SSH agent.
+That keeps them from pushing by accident, but it isn't isolation: they can read every file the container user
 can, including the main checkout. Real isolation would take a separate container.
 
 Spec Kit's installed files are left out of `pnpm nx format:check`, because the upgrade compares them with the versions
@@ -126,7 +115,7 @@ it installed.
 ## Layout
 
 ```text
-packages/        # libraries and apps (pnpm workspace packages); workflow/ is the script behind /spec and /build
+packages/        # libraries and apps (pnpm workspace packages); workflow/ runs the roles
 tools/verify.sh  # what `pnpm verify` runs
 specs/           # one folder per feature: spec, plan and tasks (Spec Kit)
 .agents/         # skills, roles/ (instructions per role), agents.json (who runs each role)

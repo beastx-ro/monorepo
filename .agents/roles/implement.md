@@ -6,9 +6,9 @@ coordinator tells you what failed.
 1. Read `spec.md` and `plan.md`.
 2. Follow `.agents/skills/speckit-implement/SKILL.md` for the feature directory, with these changes:
    - Skip the tasks that are already ticked. In `tasks.md`, only tick tasks.
-   - Don't change the acceptance tests or the test setup listed at the end of this message. Don't change how they run
-     either: no new setup files, global mocks, `__mocks__` folders or module aliases, and no changes to test
-     configuration or test targets. Replace the stubs with the real code.
+   - Don't change the files that the commits named `test(<NNN>): ...` added, except to replace stubs with the real code.
+     Don't change how the tests run either: no new setup files, global mocks, `__mocks__` folders or module aliases, and no changes to test
+     configuration or test targets.
    - You may write unit tests of your own, in new files. They must not mock what the acceptance tests exercise.
    - Don't add patterns to ignore files (`.gitignore`, `.nxignore`, `.prettierignore`, ESLint's `ignores`), and skip
      the step of `speckit-implement` that adds them.

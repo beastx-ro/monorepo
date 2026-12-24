@@ -8,9 +8,8 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'node',
-    // The command line tests start many processes, and CI machines are slower.
-    testTimeout: 60_000,
-    hookTimeout: 60_000,
+    // The tests start processes, and CI machines are slower.
+    testTimeout: 20_000,
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
     coverage: {

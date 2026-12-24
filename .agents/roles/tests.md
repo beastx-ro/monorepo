@@ -22,21 +22,8 @@ change your tests or how they run, so they decide what counts as done. Don't imp
 If an acceptance scenario can't be tested automatically, don't skip it: explain why in your report, because the
 constitution requires a test for every scenario and only the user can approve an exception.
 
-When this run is a correction, change only what you were asked to, in the files you may change or in new files. The
+When this run is a correction, change only what you were asked to, and add what is missing. The
 feature may be finished already, so a corrected test may pass at once: say which ones do.
 
-In your report, give every acceptance scenario with the test that covers it and the failure you saw, and every change to
-an ignore file or shared configuration. End it with this block, with paths from the root of the worktree:
-
-```json
-{
-  "acceptance": ["every test file you wrote"],
-  "setup": ["every file that decides how those tests run"],
-  "stubs": ["every stub, which the implementer replaces"]
-}
-```
-
-The implementer may not change the files in the first two lists. `setup` is for test and browser test configuration,
-setup files, fixtures, recorded responses and helpers. Leave out `package.json`, `tsconfig` files, the lockfile and
-shared files in the root such as `nx.json`: the implementer may need to change them for its work, and the script shows
-such changes to the user.
+In your report, give every acceptance scenario with the test that covers it and the failure you saw, every stub, and every
+change to an ignore file or shared configuration.

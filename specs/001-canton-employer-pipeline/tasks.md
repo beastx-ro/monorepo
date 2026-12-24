@@ -179,6 +179,9 @@ The user approved all four changes and the changed rule in FR-005.
 - [x] T064 Remove login details from addresses as research.md describes in `src/web/addresses.ts` (depends on T060)
 - [x] T065 Try cut-off answers again in `src/sparql.ts` and prefer specific legal notice words over "legal" in `src/careers/career-links.ts` and `src/website/site-pages.ts` (depends on T061)
 
+- [ ] T066 Make `cleanAddress` in `src/web/addresses.ts` take time in proportion to the length of the address, for deeply nested addresses and for long text without an `@`, with tests in `src/web/addresses.spec.ts`
+- [ ] T067 [US1] Compare each line of the register's street by itself and leave out c/o and PO box lines in `src/website/verify.ts`, with tests in `src/website/verify-rules.spec.ts`
+
 The real run in quickstart.md section 2 visits company websites, so the user starts it after merging. It measures SC-002 to SC-004 and is not a task here.
 
 ---

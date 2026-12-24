@@ -142,7 +142,8 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
   - **Name and street together**: on the same page, either the normalised legal name and the street with its house
     number, or the name without its legal form, the street with its house number and the postcode. The street is
     compared like the name, with `str.`, `strasse` and `straße` counting as the same, also at the end of a word. A
-    street without a number doesn't count. Only a legal form at the end of the name is left out (AG, SA, GmbH, Sàrl,
+    street without a number doesn't count. The register can hold several lines, such as a c/o line before the street: each
+    line is compared by itself, and lines with c/o or a PO box (Postfach, case postale, casella postale) don't count. Only a legal form at the end of the name is left out (AG, SA, GmbH, Sàrl,
     Sagl, KlG, KmG, SNC, Ltd, Limited, LLC), and only if a name remains.
   - Over the checked pages of one candidate: the company's UID on any page → **verified**, rule `uid`, evidence that
     page. Otherwise name and postcode together on a page and no UID on any checked page → **verified**, rule
@@ -214,7 +215,9 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
   split at `_`, `-`, `.` and capital letters, in any case, so `access_token`, `userPassword` and `apiKey` are removed
   and `keyword` and `author` stay. A parameter whose decoded value is itself an address with such a parameter is
   removed. A fragment with parameters follows the same rules. An address with an email address in its path or fragment
-  is cut before that segment. Everything else stays, because some platforms need the query.
+  is cut before that segment. Everything else stays, because some platforms need the query. The time this takes grows in
+  proportion to the length of the address, however deeply addresses are nested in it, because any website can choose it;
+  a parameter nested too deeply to check is removed.
 - **Private networks**: every host name is resolved first, and the request goes to the resolved address (the address is
   pinned, so the name can't resolve differently between check and request). If any address of a host is not a public
   unicast address (`ipaddr.js` range other than `unicast`: loopback, private, link-local, carrier-grade NAT, multicast,

@@ -66,17 +66,21 @@ and `$build` instead):
 
 The principles every feature is checked against are in `.specify/memory/constitution.md`; how to work in the repo is in
 `AGENTS.md`. `/spec` doesn't
-push, and `/build` only builds features specified in a worktree on this machine. The GitHub account's token needs read
-and write access to contents and pull requests.
+push, and `/build` only builds features that `/spec` created and you approved on this machine, as recorded in the local
+git config. The GitHub account's token needs read and write access to contents and pull requests.
 
 The Spec Kit commands (`/speckit-specify`, `/speckit-plan` and so on) can also be used on their own. They are in
 `.agents/skills/speckit-*`, installed with Spec Kit's Claude Code integration; Codex reads the same files. The
-`specify` CLI that installs and upgrades them is set up in the dev container. To upgrade:
+`specify` CLI that installs and upgrades them is set up in the dev container, pinned in `.devcontainer/post-create.sh`.
+To upgrade, on a branch:
 
 ```sh
-uv tool upgrade specify-cli
-specify integration upgrade claude   # refuses to overwrite files that were changed here
+uv tool install --force specify-cli==<version>   # and update SPECIFY_VERSION in post-create.sh
+specify init --here --force --integration claude --script sh --non-interactive
+git diff   # Spec Kit's files only; the constitution, specs/ and our skills should be untouched
 ```
+
+`specify integration upgrade claude` alone refreshes only the skills, not the scripts and templates they use.
 
 Spec Kit's installed files are left out of `pnpm nx format:check`, because the upgrade compares them with the versions
 it installed.

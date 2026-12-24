@@ -268,52 +268,71 @@ test('US4/AC5: retains the prior career result on timeout, then retries career w
   ]);
 });
 
-test('Edge: refuses a concurrent run without reading its register or writing a run', async () => {
-  const entered = deferred();
-  const release = deferred();
-  const f = scenario();
-  const active = f.run(undefined, {
-    register: {
-      async listCompanies() {
-        entered.resolve();
-        await release.promise;
-        return [];
+test.each(['SH', 'ZH'] as const)(
+  'Edge: refuses a concurrent %s run while SH is active without reading its register or writing a run',
+  async (canton) => {
+    const entered = deferred();
+    const release = deferred();
+    const f = scenario();
+    const active = f.run(undefined, {
+      register: {
+        async listCompanies() {
+          entered.resolve();
+          await release.promise;
+          return [];
+        },
       },
-    },
-  });
-  try {
-    await Promise.race([
-      entered.promise,
-      active.then((code) => {
-        throw new Error(`Active run ended before the register: ${code}`);
-      }),
+    });
+    try {
+      await Promise.race([
+        entered.promise,
+        active.then((code) => {
+          throw new Error(`Active run ended before the register: ${code}`);
+        }),
+      ]);
+      expect(await f.run(['run', canton]), f.stderr.join('\n')).toBe(1);
+      expect(f.stderr.at(-1)?.trim()).toBe(
+        `${canton}: another run is in progress`,
+      );
+      expect(f.register.state.calls).toBe(0);
+    } finally {
+      release.resolve();
+      await active;
+    }
+    expect(await f.read((store) => readRuns(store, 'SH'))).toMatchObject([
+      { status: 'completed' },
     ]);
-    expect(await f.run()).toBe(1);
-    expect(f.stderr.join('\n')).toContain(
-      'SH: another run of this canton is in progress',
-    );
-    expect(f.register.state.calls).toBe(0);
-  } finally {
-    release.resolve();
-    await active;
-  }
-  expect(await f.read((store) => readRuns(store, 'SH'))).toHaveLength(1);
-});
+    expect(await f.read((store) => readRuns(store, 'ZH'))).toEqual([]);
+  },
+);
 
-test('Edge: marks an abandoned running record interrupted before the next run', async () => {
-  const f = scenario([]);
-  await f.complete();
-  const client = await db.connect();
-  try {
-    await client.query(
-      "UPDATE runs SET status = 'running', ended_at = NULL WHERE canton = 'SH'",
+test.each(['SH', 'ZH'] as const)(
+  'Edge: marks an abandoned SH run interrupted when the next run is for %s',
+  async (canton) => {
+    const f = scenario([]);
+    await f.complete();
+    const [abandoned] = await f.read((store) => readRuns(store, 'SH'));
+    const client = await db.connect();
+    try {
+      await client.query(
+        "UPDATE runs SET status = 'running', ended_at = NULL WHERE canton = 'SH'",
+      );
+    } finally {
+      await client.end();
+    }
+    await f.complete(['run', canton], { now: () => newDate });
+    const interrupted = {
+      id: abandoned!.id,
+      status: 'interrupted',
+      endedAt: newDate,
+    };
+    expect(await f.read((store) => readRuns(store, 'SH'))).toMatchObject(
+      canton === 'SH' ? [{ status: 'completed' }, interrupted] : [interrupted],
     );
-  } finally {
-    await client.end();
-  }
-  await f.complete(undefined, { now: () => newDate });
-  expect(await f.read((store) => readRuns(store, 'SH'))).toMatchObject([
-    { status: 'completed' },
-    { status: 'interrupted', endedAt: newDate },
-  ]);
-});
+    expect((await f.read((store) => readRuns(store, canton)))[0]).toMatchObject(
+      {
+        status: 'completed',
+      },
+    );
+  },
+);

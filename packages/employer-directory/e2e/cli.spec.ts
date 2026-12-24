@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import { openStore, readRuns } from '../src/index.ts';
 import { deferred } from '../src/testing/deferred.ts';
 import { testDatabase } from '../src/testing/test-database.ts';
 
@@ -177,19 +178,49 @@ test('US4/AC3: --recheck replaces a previous result when its website disappears'
   expect(summary.stdout).toContain('Career page: 0 (0.0%)');
 });
 
-test('Edge: a second child is refused while the first holds the canton lock', async () => {
+for (const canton of ['SH', 'ZH']) {
+  test(`Edge: a second child for ${canton} is refused while an SH run is active`, async () => {
+    const running = launch(['run', 'SH'], 'paused');
+    try {
+      await running.waitForPause();
+      const refused = await launch(['run', canton], 'success').result;
+      expect(refused.code, refused.stderr).toBe(1);
+      expect(refused.stdout).toBe('');
+      expect(refused.stderr.trim()).toBe(
+        `${canton}: another run is in progress`,
+      );
+      expect(running.interrupt()).toBe(true);
+      const interrupted = await running.result;
+      expect(interrupted.code, interrupted.stderr).toBe(130);
+    } finally {
+      await running.cleanup();
+    }
+  });
+}
+
+test('Edge: a ZH child marks the run left by a killed SH child interrupted', async () => {
   const running = launch(['run', 'SH'], 'paused');
   try {
     await running.waitForPause();
-    const refused = await launch(['run', 'SH'], 'success').result;
-    expect(refused.code, refused.stderr).toBe(1);
-    expect(refused.stderr.trim()).toBe(
-      'SH: another run of this canton is in progress',
-    );
-    expect(running.interrupt()).toBe(true);
-    const interrupted = await running.result;
-    expect(interrupted.code, interrupted.stderr).toBe(130);
   } finally {
     await running.cleanup();
+  }
+  expect((await running.result).code).toBeNull();
+
+  const store = await openStore(db.name);
+  try {
+    expect(await readRuns(store, 'SH')).toMatchObject([
+      { status: 'running', endedAt: null },
+    ]);
+    const next = await launch(['run', 'ZH'], 'success').result;
+    expect(next.code, next.stderr).toBe(0);
+    expect(await readRuns(store, 'SH')).toMatchObject([
+      { status: 'interrupted', endedAt: expect.any(Date) },
+    ]);
+    expect(await readRuns(store, 'ZH')).toMatchObject([
+      { status: 'completed' },
+    ]);
+  } finally {
+    await store.close();
   }
 });

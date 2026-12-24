@@ -341,17 +341,21 @@ export async function runRole(
     console.log(
       `run ${number} (tests) is waiting for you. Check the uncommitted files in ${state.worktree}, then "accept" or "reject" it:`,
     );
-    console.log(describeChanges(feature, before.tree, pending.after));
+    console.log(describeChanges(feature, before.tree, pending.after, false));
     return true;
   }
   await complete(feature, run, pending, pending.after);
   return true;
 }
 
-function describeChanges(feature: Feature, from: string, to: string): string {
-  const { git, state } = feature;
+function describeChanges(
+  { git }: Feature,
+  from: string,
+  to: string,
+  sinceTests: boolean,
+): string {
   const lines = [git.run(['diff', '--stat', from, to]) || 'no files changed'];
-  const look = notable(git, from, to, state.tests !== undefined);
+  const look = notable(git, from, to, sinceTests);
   if (look.length > 0) lines.push('Look at these:', ...look);
   return lines.join('\n');
 }
@@ -429,11 +433,15 @@ async function complete(
       break;
   }
   run.outcome = 'accepted';
+  // An unfinished implement run keeps why it stopped.
+  if (pending.finished) delete run.reason;
   delete state.pending;
   feature.save();
   console.log(`run ${run.number}: ${message}`);
   if (run.commit)
-    console.log(describeChanges(feature, before.head, run.commit));
+    console.log(
+      describeChanges(feature, before.head, run.commit, run.role !== 'tests'),
+    );
 }
 
 function pendingRun(feature: Feature) {

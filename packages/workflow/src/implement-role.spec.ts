@@ -59,6 +59,9 @@ describe('the implement role', () => {
     expect(out).toContain('timed out');
     box.ok('accept', '1');
     expect(box.read('packages/hi/hi.ts')).toContain('export const hi');
+    expect(box.ok('status', '1')).toMatch(
+      /run 4: implement .*: accepted, .*timed out/,
+    );
     expect(box.dirty()).toBe('');
   });
 

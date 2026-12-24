@@ -51,11 +51,6 @@ describe('the tests role', () => {
       "don't exist",
     ],
     [
-      'leaves out a test',
-      `${TEST_FILES}; echo > packages/hi/b.spec.ts\n${MANIFEST}`,
-      "aren't in its lists",
-    ],
-    [
       'rewords a task',
       `${TEST_FILES}; sed -i s/Implement/Skip/ $D/tasks.md\n${MANIFEST}`,
       'tasks.md: line 6',
@@ -65,6 +60,19 @@ describe('the tests role', () => {
     const { code, out } = box.role('tests', script);
     expect(code).toBe(1);
     expect(out).toContain(message);
+  });
+
+  it('protects a test that is missing from its lists, but not a tsconfig', () => {
+    box.approved();
+    const extra = 'packages/hi/tsconfig.spec.json packages/hi/more.spec.ts';
+    const script = `${TEST_FILES}; touch ${extra}\n${MANIFEST}`;
+    expect(box.role('tests', script).code).toBe(0);
+    box.ok('accept', '1');
+    expect(Object.keys(box.state.tests?.frozen ?? {})).toEqual([
+      'packages/hi/hi.spec.ts',
+      'packages/hi/more.spec.ts',
+      'packages/hi/vitest.config.mts',
+    ]);
   });
 
   it('corrects a test after the code is written', () => {

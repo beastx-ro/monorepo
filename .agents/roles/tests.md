@@ -37,5 +37,6 @@ an ignore file or shared configuration. End it with this block, with paths from 
 ```
 
 The implementer may not change the files in the first two lists. `setup` is for test and browser test configuration,
-setup files, fixtures, recorded responses and helpers. Leave out `package.json`, `tsconfig` files and the lockfile: the
-implementer may need to add dependencies, and changes to them are shown to the user.
+setup files, fixtures, recorded responses and helpers. Leave out `package.json`, `tsconfig` files, the lockfile and
+shared files in the root such as `nx.json`: the implementer may need to change them for its work, and the script shows
+such changes to the user.

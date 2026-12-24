@@ -187,17 +187,15 @@ function inspect(
           );
         if (!state.tests && manifest.acceptance.length === 0)
           problems.push('it wrote no acceptance tests');
+        // A test it forgot to list is protected like the others.
         const unlisted = changes.filter(
           (path) =>
-            /\.(spec|test)\.\w+$/.test(path) &&
+            /\.(spec|test)\.[cm]?[jt]sx?$/.test(path) &&
             git.blob(after, path) &&
             !listed.includes(path) &&
             !state.tests?.frozen[path],
         );
-        if (unlisted.length > 0)
-          problems.push(
-            `these test files aren't in its lists: ${unlisted.join(', ')}`,
-          );
+        manifest.acceptance.push(...unlisted);
         pending.manifest = manifest;
       } catch (error) {
         if (!(error instanceof WorkflowError)) throw error;

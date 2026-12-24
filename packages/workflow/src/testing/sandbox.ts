@@ -69,6 +69,9 @@ export class Sandbox {
       GH_TOKEN: 'secret',
       NX_WORKSPACE_ROOT_PATH: '/elsewhere',
     };
+    // Node prints a warning when both are set, which some shells and Nx together do.
+    delete this.env['NO_COLOR'];
+    delete this.env['FORCE_COLOR'];
     writeFileSync(
       join(this.root, 'gitconfig'),
       '[user]\nname = Test\nemail = test@example.com\n[init]\ndefaultBranch = master\n',

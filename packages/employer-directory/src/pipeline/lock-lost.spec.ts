@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { readRuns } from '../index.ts';
+import type { FakeSite } from '../testing/fake-web.ts';
 import { databasePerFile, fixture } from '../testing/acceptance.ts';
 import {
   careerLink,
@@ -27,24 +28,24 @@ async function killLockConnection() {
 
 test('a run stops without more checks or results when its lock is lost', async () => {
   let killed = false;
+  // Pages answer only when the request is aborted, so no check can finish
+  // before the run has noticed the lost lock. The second run gets normal pages.
+  const sites: Record<string, FakeSite> = {
+    ...offlineGuesses('quarzwerk', 'quarzwerk-ag', 'felsbogen', 'felsbogen-ag'),
+    'employer.example': {
+      pages: {
+        '/': { body: uid + careerLink, hang: true },
+        '/vacancies': { body: 'No open positions.', hang: true },
+      },
+    },
+    'second.example': {
+      pages: { '/': { body: 'CHE-000.000.002', hang: true } },
+    },
+  };
   const f = fixture(
     db.name,
     [company(), company(2)],
-    {
-      ...offlineGuesses(
-        'quarzwerk',
-        'quarzwerk-ag',
-        'felsbogen',
-        'felsbogen-ag',
-      ),
-      'employer.example': {
-        pages: {
-          '/': { body: uid + careerLink, delayMs: 100 },
-          '/vacancies': { body: 'No open positions.' },
-        },
-      },
-      'second.example': { pages: { '/': { body: 'CHE-000.000.002' } } },
-    },
+    sites,
     [
       ['CHE000000001', [home]],
       ['CHE000000002', ['https://second.example/']],
@@ -64,5 +65,8 @@ test('a run stops without more checks or results when its lock is lost', async (
     'completed',
   );
   // The canton can be run again once the old run is gone.
+  for (const site of Object.values(sites)) {
+    for (const page of Object.values(site.pages ?? {})) page.hang = false;
+  }
   expect(await f.run()).toBe(0);
 });

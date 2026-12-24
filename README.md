@@ -53,19 +53,32 @@ Notes:
 
 ## Building with agents
 
-Features are built spec-first with [Spec Kit](https://github.com/github/spec-kit), and Claude Code and Codex check each
-other's work: the agent you are talking to writes the specs and the code, and "the other agent" (Codex if you use Claude
-Code, Claude Code if you use Codex) writes the tests and reviews. Both need to be signed in, and the models are set in
-`AGENTS.md`. In Claude Code (in Codex, type `$spec` and `$build` instead):
+Features are built spec-first with [Spec Kit](https://github.com/github/spec-kit). The agent you are talking to
+coordinates and talks to you; each role runs headless, with the agent, model and effort set in `.agents/agents.json`:
+
+| Role      | Default agent | Claude Code      | Codex                 |
+| --------- | ------------- | ---------------- | --------------------- |
+| plan      | same          | `opus`, high     | `gpt-6.3-astra`, high |
+| analyze   | other         | `opus`, high     | `gpt-6.3-astra`, high |
+| tests     | other         | `sonnet`, medium | `gpt-6.2-sol`, medium |
+| implement | same          | `sonnet`, medium | `gpt-6.2-sol`, medium |
+| converge  | same          | `sonnet`, medium | `gpt-6.2-sol`, medium |
+| review    | other         | `opus`, high     | `gpt-6.3-astra`, high |
+
+"Same" is the tool you use and "other" the other one, so Claude Code and Codex check each other's work. Both need to be
+installed and signed in (`.agents/run-agent.sh --me claude --check` shows it). To change a role on your machine only,
+put the entries to override in `.agents/agents.local.json`, for example
+`{"roles": {"tests": {"claude": {"model": "opus"}}}}`.
+
+In Claude Code (in Codex, type `$spec` and `$build` instead):
 
 1. `/spec <idea>` creates a worktree and a branch `<NNN>-<name>` for the feature, then writes `specs/<NNN>-<name>/`
-   with Spec Kit: the spec (what and why), your answers to its questions, the plan (how) and the tasks. It stops for your
-   approval after each one and commits it. The other agent checks the spec, plan and tasks for consistency before you
-   approve the tasks.
-2. `/build <NNN>` continues in the same worktree. The other agent writes the acceptance tests first and proves they
-   fail; the agent you are talking to implements the tasks without changing those tests, runs `pnpm verify` and has a
-   fresh subagent check the code against the spec; then the other agent reviews the code. It ends with a pull request
-   holding both the spec and the code.
+   with Spec Kit: the spec (what and why), your answers to its questions, the plan (how, written by the plan role) and
+   the tasks, which the analyze role checks against the rest. It stops for your approval after each one and commits it.
+2. `/build <NNN>` continues in the same worktree. The tests role writes the acceptance tests and proves they fail; the
+   implement role writes the code without changing those tests or how they run; `pnpm verify` runs; the converge role
+   checks the code against the spec and the review role reviews it. It ends with a pull request holding both the spec
+   and the code, which says which agent and model did what.
 3. You review and merge.
 
 The principles every feature is checked against are in `.specify/memory/constitution.md`; how to work in the repo is in
@@ -89,6 +102,11 @@ git diff   # Spec Kit's files only; the constitution, specs/ and our skills shou
 `--force` overwrites Spec Kit's files without asking, so the first command checks that nobody changed them here.
 `specify integration upgrade claude` alone refreshes only the skills, not the scripts and templates they use.
 
+The roles run without a sandbox, because Codex's can't start in the dev container, and without GitHub credentials:
+`run-agent.sh` removes the token, the global git config (where VS Code's forwarded credential helper lives) and the SSH
+agent. That keeps them from pushing by accident, but it isn't isolation: they can read every file the container user
+can, including the main checkout. Real isolation would take a separate container.
+
 Spec Kit's installed files are left out of `pnpm nx format:check`, because the upgrade compares them with the versions
 it installed.
 
@@ -98,6 +116,7 @@ it installed.
 packages/        # libraries and apps (pnpm workspace packages)
 tools/verify.sh  # what `pnpm verify` runs
 specs/           # one folder per feature: spec, plan and tasks (Spec Kit)
+.agents/         # skills, roles/ (instructions per role), agents.json (who runs each role), run-agent.sh
 .specify/        # Spec Kit: constitution, templates and scripts
 nx.json          # Nx config (plugins, inferred targets, defaultBase=master)
 tsconfig.base.json

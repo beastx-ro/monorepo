@@ -54,3 +54,6 @@ vitest.config.*.timestamp*
 
 # apps
 test-output
+
+# Per-machine overrides of .agents/agents.json (models and efforts for /spec and /build).
+/.agents/agents.local.json

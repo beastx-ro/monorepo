@@ -48,7 +48,14 @@ node packages/employer-directory/src/bin.ts summary AI
 
 Expected: the summary names the register as its source and shows the shares of "companies in the shares".
 
-Hand checks for SC-002 and SC-003: draw 100 random addresses of each kind from the database, and open each one:
+To measure SC-004, run the first real canton, Schaffhausen (about 6,700 companies), without interrupting it, and check that it took less than 24 hours:
+
+```sh
+node packages/employer-directory/src/bin.ts run SH
+psql "$EMPLOYER_DIRECTORY_DATABASE" -c "select status, companies_done, companies_failed, ended_at - started_at as duration from runs where canton = 'SH' order by id desc limit 1"
+```
+
+Hand checks for SC-002 and SC-003, on that run: draw 100 random addresses of each kind from the database, and open each one:
 
 ```sh
 psql "$EMPLOYER_DIRECTORY_DATABASE" -c "select c.legal_name, c.postcode, w.address, w.evidence_page from companies c join website_results w using (register_id) where c.registered and w.outcome = 'verified' order by random() limit 100"

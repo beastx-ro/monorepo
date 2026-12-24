@@ -50,7 +50,7 @@ child process.
 **Performance Goals**: a canton of 7,000 companies within 24 hours unattended (SC-004). 8 companies are checked at a
 time; a rough estimate for SH is 3.5 hours, more if many sites time out (research.md, "Fetching politely and safely").
 
-**Constraints**: FR-010's politeness limits (one request per second per host, 10 pages per company, 10 s per request,
+**Constraints**: FR-010's politeness limits (one request per second per host, 10 pages per company, 10 s per page including redirects,
 robots.txt); no request to private or local networks; no paid requests; no page contents or people's details stored.
 
 **Scale/Scope**: one canton per run; SH 6,699 companies, ZH about 139,000 on 2026-12-24. 2 commands, 4 tables.
@@ -59,12 +59,12 @@ robots.txt); no request to private or local networks; no paid requests; no page 
 
 _GATE: checked before Phase 0 and again after Phase 1._
 
-| Principle               | Status                        | How                                                                                                                                                                                                                                                      |
-| ----------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| I. Specs are the source | Pass                          | Each command, outcome and rule traces to a story, requirement or edge case. The choices the spec leaves open are listed under "Assumed" below for the user to confirm; they add no feature, except the safeguard against two runs of one canton at once. |
-| II. Test-first          | Pass                          | Every acceptance scenario and edge case is mapped to a test below, written by the tests role before the code. What the user sees (command output) is covered in `e2e/`.                                                                                  |
-| III. Checks don't move  | Pass, with an approved change | The only change to a protected file is the Postgres service in `.github/workflows/ci.yml`, approved by the user. No shared lint, TypeScript or test settings change; the new project's own configs are created by the Nx generators.                     |
-| IV. Safe in public      | Pass                          | Tests use substitutes for the register, Wikidata and websites. Fixtures use made-up companies. The crawler identity has no personal details. Results stay in the local database. CI's Postgres password is a throwaway value, like the dev container's.  |
+| Principle               | Status                        | How                                                                                                                                                                                                                                                     |
+| ----------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I. Specs are the source | Pass                          | Each command, outcome and rule traces to a story, requirement or edge case. The choices the spec leaves open are listed under "Assumed" below for the user to confirm; they add no feature.                                                             |
+| II. Test-first          | Pass                          | Every acceptance scenario and edge case is mapped to a test below, written by the tests role before the code. What the user sees (command output) is covered in `e2e/`.                                                                                 |
+| III. Checks don't move  | Pass, with an approved change | The only change to a protected file is the Postgres service in `.github/workflows/ci.yml`, approved by the user. No shared lint, TypeScript or test settings change; the new project's own configs are created by the Nx generators.                    |
+| IV. Safe in public      | Pass                          | Tests use substitutes for the register, Wikidata and websites. Fixtures use made-up companies. The crawler identity has no personal details. Results stay in the local database. CI's Postgres password is a throwaway value, like the dev container's. |
 
 Re-check after Phase 1: still passing. The design adds no project beyond the one the user chose and no dependency
 beyond those above.
@@ -204,6 +204,7 @@ Vitest tests are in `src/acceptance/`, named by scenario (`US1/AC2: …`). e2e t
 | US4/AC4 name or postcode changed → checked again          | `us4-resume.spec.ts`                                                                                                                                |
 | US4/AC5 failed recheck keeps result, next run retries     | `us4-resume.spec.ts` (timeout on recheck; then success on the next run; a failed career check alone is retried without verifying the website again) |
 | Edge: unknown canton                                      | `edge-cases.spec.ts`; e2e `run XY` with the real entry                                                                                              |
+| Edge: another run of the canton in progress               | `us4-resume.spec.ts`; e2e second `run` refused                                                                                                      |
 | Edge: register unreachable or incomplete                  | `edge-cases.spec.ts` (nobody marked no longer registered; exit 1)                                                                                   |
 | Edge: timeout or error                                    | `edge-cases.spec.ts` (reason stored, next company checked, retried next run)                                                                        |
 | Edge: robots.txt says stay away → not allowed             | `edge-cases.spec.ts` (no request beyond robots.txt)                                                                                                 |
@@ -214,7 +215,7 @@ Vitest tests are in `src/acceptance/`, named by scenario (`US1/AC2: …`). e2e t
 
 Requirements without a scenario of their own get tests in `src/acceptance/requirements.spec.ts`: FR-010 (User-Agent,
 robots rules, one request per second per host across companies, at most 10 pages, timeout; `DEFAULT_LIMITS` equal the
-spec's values), FR-013 (source in summary), FR-014 (a marker phrase, an e-mail address and a
+spec's values), FR-014 (a marker phrase, an e-mail address and a
 person's name on the fake pages appear in no database column) and FR-015 (progress lines during a run).
 
 ## Needs a human look
@@ -268,7 +269,6 @@ Decisions the spec and the user's answers didn't settle. Each is described in re
 8. A career link that robots.txt forbids is stored as "not allowed", with the platform recognised from its address.
 9. Wikidata unreachable stops the run, like the register.
 10. 8 companies at a time, fixed.
-11. A second run of a canton while one is in progress is refused.
-12. A company whose seat moved to another canton counts as "no longer registered" in the old one until the new canton
+11. A company whose seat moved to another canton counts as "no longer registered" in the old one until the new canton
     is run.
-13. Database name from `EMPLOYER_DIRECTORY_DATABASE`, default `employer_directory`; `PGDATABASE` is ignored.
+12. Database name from `EMPLOYER_DIRECTORY_DATABASE`, default `employer_directory`; `PGDATABASE` is ignored.

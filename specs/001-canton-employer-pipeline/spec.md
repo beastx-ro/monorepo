@@ -94,6 +94,7 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 ### Edge Cases
 
 - The canton doesn't exist: the pipeline stops, says so and lists the valid cantons.
+- Another run of the same canton is still in progress: the second run is refused with a message and changes nothing.
 - The register can't be reached or returns an incomplete list: the pipeline stops with the reason, and no company is marked "no longer registered".
 - A website times out or returns an error: the reason is stored, any earlier result is kept, and the pipeline continues with the next company. The next run tries failed checks again.
 - A website asks automated visitors to stay away: it isn't visited beyond that request, and the result is "not allowed".
@@ -115,11 +116,11 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 - **FR-007**: The system MUST find career pages linked from verified and group websites in German, French, Italian and English, including on other domains.
 - **FR-008**: The system MUST recognise at least these recruitment platforms: Refline, Umantis, SuccessFactors, Workday, softgarden, Teamtailor, Personio, SmartRecruiters, Greenhouse and Lever.
 - **FR-009**: The system MUST store the outcome of every check with its date and, when it failed, the reason. A failed check MUST NOT replace the result of a completed one.
-- **FR-010**: The system MUST identify itself as an automated visitor, respect websites' crawling rules, visit a website at most once per second, visit at most 10 pages per company and give up on a page after 10 seconds.
+- **FR-010**: The system MUST identify itself as an automated visitor, respect websites' crawling rules, visit a website at most once per second, visit at most 10 pages per company and give up on a page after 10 seconds, redirects included and the pauses between requests not counted.
 - **FR-011**: The system MUST resume interrupted runs, retry failed checks on the next run and recheck everything on request, as described in Story 4.
 - **FR-012**: Users MUST be able to see a coverage summary per canton, as described in Story 3.
 - **FR-013**: Summaries MUST name the commercial register as the source of the company data.
-- **FR-014**: The system MUST NOT store page contents, or contact details or names of people found on websites.
+- **FR-014**: The system MUST NOT store page contents, or contact details or names of people found on websites. Stored addresses MUST NOT contain login details or email addresses.
 - **FR-015**: The system MUST show progress during a run: companies done, companies left and failures.
 
 ### Key Entities

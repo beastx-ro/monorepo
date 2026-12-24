@@ -4,7 +4,7 @@
 node packages/employer-directory/src/bin.ts <command> [options]
 ```
 
-The package also declares it as `bin` `employer-directory`. Every command connects to Postgres with the `PG*`
+The package also declares it as `bin` `employer-directory`. The command line is checked first: `--help` and usage errors, an unknown canton included, never touch the database. Every valid command then connects to Postgres with the `PG*`
 environment variables and the database named in `EMPLOYER_DIRECTORY_DATABASE` (default `employer_directory`). It
 creates the database if it is missing and applies pending migrations first.
 
@@ -97,7 +97,7 @@ Failed career page checks: <n>
 Failed career page checks (<reason>): <n>
 ```
 
-- "Companies" counts registered companies; "no longer registered" ones are left out everywhere (US4/AC2).
+- "Companies" counts registered companies; "no longer registered" ones are left out everywhere (US4/AC2). Companies in liquidation are only in "Companies" and "In liquidation", even if they have results from before.
 - The website and career counts use the stored outcome. A company whose last attempt failed but which keeps an earlier
   completed result is counted under that result and also under "Failed … checks" (US4/AC5).
 - "Career page" counts career outcomes `found` and `not-allowed` (both have an address).

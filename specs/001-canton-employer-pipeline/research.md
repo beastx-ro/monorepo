@@ -47,6 +47,35 @@ application/sparql-results+json`), graph `<https://lindas.admin.ch/foj/zefix>`. 
 - **Alternatives considered**: The Zefix REST API needs credentials that are issued on request. Downloading the
   cantonal SOGC/SHAB bulk files would mean rebuilding the register from notices.
 
+### Query results
+
+The queries project these variables, and test fixtures use the same names. All values are strings; optional ones are
+left out of a binding when missing.
+
+| Query     | Variables                                                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| count     | `count`                                                                                                                                                       |
+| companies | `company` (IRI), `uid?`, `legalName`, `legalFormCode`, `legalFormName`, `street?`, `postcode?`, `locality?`, `municipalityId`, `municipalityName`, `purpose?` |
+| Wikidata  | `uid` (`CHE-123.456.789`), `website` (IRI)                                                                                                                    |
+
+The register ID is the last path segment of `company`. The canton is the one asked for. Example binding:
+
+```json
+{
+  "company": {
+    "type": "uri",
+    "value": "https://register.ld.admin.ch/zefix/company/1"
+  },
+  "uid": { "type": "literal", "value": "CHE123456789" },
+  "legalName": { "type": "literal", "value": "Muster Metallbau AG" },
+  "legalFormCode": { "type": "literal", "value": "0106" },
+  "legalFormName": { "type": "literal", "value": "Aktiengesellschaft" },
+  "postcode": { "type": "literal", "value": "8200" },
+  "municipalityId": { "type": "literal", "value": "2939" },
+  "municipalityName": { "type": "literal", "value": "Schaffhausen" }
+}
+```
+
 ## Official websites from Wikidata
 
 - **Decision**: Once per run, one query to `https://query.wikidata.org/sparql` gets every `(P4829 Swiss UID, P856
@@ -117,7 +146,7 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
 ## Career pages and recruitment platforms
 
 - **Decision**: On a verified or group website, look for links on the pages already fetched (home, legal notice,
-  contact) whose text or path matches a career keyword. Pick the best by keyword strength, then by position. Follow it,
+  contact) whose text or path matches a career keyword. Whole words only. Pick the best in this order: career page words (karriere, arbeiten bei, carrière, carrières, travailler chez, rejoignez-nous, carriera, carriere, lavora con noi, careers, career, join us, work with us), then job list words (all others), then lehrstellen. Ties: a match in the link text before one only in the path, then home page before legal notice before contact page, then the first in the page. Follow it,
   across domains, and store the final address.
   - de: karriere, jobs, stellen, stellenangebote, offene stellen, stellenmarkt, jobangebote, arbeiten bei, lehrstellen
   - fr: carrière, carrières, emplois, offres d'emploi, postes vacants, travailler chez, rejoignez-nous, recrutement
@@ -151,13 +180,15 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
 
 - **Identity**: `User-Agent: beastx-employer-directory/<package version> (+https://github.com/beastx-ro/monorepo)`.
   The `robots.txt` product token is `beastx-employer-directory`. No personal details.
-- **robots.txt**: fetched once per host and run, before the first page, with `robots-parser`. 2xx: rules apply. 4xx:
-  everything allowed. 5xx, timeout or connection error: the website check fails with `robots-unavailable`.
+- **robots.txt**: fetched once per host and run, before the first page, with `robots-parser`. 2xx: rules apply. 4xx except 429: everything allowed. 401, 403 and the other 4xx on `robots.txt` don't decide anything: the page's own response does. 429, 5xx, a timeout or a reset connection: the website check fails with `robots-unavailable`. If the connection is refused or the TLS handshake fails, `robots.txt` is tried over `http://`, and the page then uses the same scheme; if that is refused too, the candidate is `unreachable`, not failed.
   `Crawl-delay` up to 10 s is respected. `robots.txt` requests don't count as pages.
 - **Limits** (FR-010): at most one request per second per host (hosts with and without `www.` share a slot), at most 10
-  pages per company, 10 s per request, redirects followed by hand up to 5 hops, 2 MB per body. A redirect chain counts
+  pages per company, 10 s per page (the time of all requests in its redirect chain together, without the waits for the rate limit and `robots.txt`; `robots.txt` has its own 10 s), redirects followed by hand up to 5 hops, 2 MB per body. A redirect chain counts
   as one page, and every hop waits its turn. The website search stops when 8 pages are used, so that the career search
   has at least 2.
+- **Stored addresses**: before an address is stored, its user name and password are removed, and so is every query
+  parameter whose decoded name or value contains an email address. An address with an email address in its path or
+  fragment is cut before that segment. Everything else stays, because some platforms need the query.
 - **Private networks**: every host name is resolved first, and the request goes to the resolved address (the address is
   pinned, so the name can't resolve differently between check and request). If any address of a host is not a public
   unicast address (`ipaddr.js` range other than `unicast`: loopback, private, link-local, carrier-grade NAT, multicast,

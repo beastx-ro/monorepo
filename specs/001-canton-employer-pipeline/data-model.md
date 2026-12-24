@@ -134,15 +134,18 @@ counts as "no longer registered" in its old canton.
 A run checks the companies that are registered, not in liquidation and have `website_due` or `career_due`, in
 `register_id` order, 8 at a time. The list is taken once, when checks start, so a failed company is tried once per run.
 
-| Website check ends with                 | `website_results`                                                                  | Flags                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| a completed outcome                     | replaced; `failed_at`, `failed_reason` cleared                                     | `website_due = false`; `career_due` = outcome is `verified` or `group` |
-| failed, earlier completed result exists | outcome, address, evidence and `checked_at` kept; `failed_at`, `failed_reason` set | `website_due` stays true                                               |
-| failed, no earlier result               | outcome `failed`, `reason` = failure reason, `checked_at` = now                    | `website_due` stays true                                               |
-| interrupted                             | nothing written                                                                    | unchanged                                                              |
+| Website check ends with                        | `website_results`                                                                  | Flags                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| a completed outcome                            | replaced; `failed_at`, `failed_reason` cleared                                     | `website_due = false`; `career_due` = outcome is `verified` or `group` |
+| failed, earlier completed result exists        | outcome, address, evidence and `checked_at` kept; `failed_at`, `failed_reason` set | `website_due` stays true                                               |
+| failed, no earlier result                      | outcome `failed`, `reason` = failure reason, `checked_at` = now                    | `website_due` stays true                                               |
+| interrupted before the website check completed | nothing written                                                                    | unchanged                                                              |
 
 A company with only `career_due` (its website check completed, its career check failed or was interrupted) gets
 `checkCareerPage` on the stored address. Its `website_results` row, including `checked_at`, doesn't change (US4/AC1).
+
+The website result and its flags are written as soon as the website check completes, before the career search starts, so
+an interruption during the career search doesn't lose them.
 
 Career checks follow the same table with `career_results` and `career_due`. A completed website check whose outcome is
 not `verified` or `group` deletes the company's career result (FR-006: never a career page for an unverified site).
@@ -155,12 +158,10 @@ A completed check always replaces the old result, even when it finds nothing (US
   code 1.
 - A run row with status `running` whose lock nobody holds was left by a process that died. The next run marks it
   `interrupted` before starting its own.
-- Ctrl-C (SIGINT) or SIGTERM: no new company starts, requests in flight are aborted, their companies are left as they
-  were, the run is marked `interrupted` and the command exits with code 130. Running again continues with the companies
+- Ctrl-C (SIGINT) or SIGTERM: no new company starts, requests in flight are aborted, checks that didn't complete leave no trace, the run is marked `interrupted` and the command exits with code 130. Running again continues with the companies
   still due (US4/AC1), including a recheck that was interrupted, because the due flags persist.
 
 ### Summary
 
-It considers only `registered` companies of the canton. Companies in liquidation are counted separately and are not in
-the shares' denominator. A company is "not yet checked" when it isn't in liquidation and has no website result, or its
+It considers only `registered` companies of the canton. Companies in liquidation are counted separately and are in no other count: a result kept from before the liquidation is left out of the website, career page, platform and failure counts too. A company is "not yet checked" when it isn't in liquidation and has no website result, or its
 career check is due and it has no career result.

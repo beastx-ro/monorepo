@@ -101,6 +101,11 @@ export class RegisterError extends Error {
   readonly kind: 'unreachable' | 'incomplete';
   readonly expected?: number; // for 'incomplete'
   readonly received?: number;
+  constructor(
+    kind: 'unreachable' | 'incomplete',
+    message: string,
+    counts?: { expected: number; received: number },
+  );
 }
 
 /** Legal name contains "in Liquidation", "en liquidation" or "in liquidazione", case-insensitive. */
@@ -150,7 +155,9 @@ export interface WebsiteDirectory {
     signal?: AbortSignal,
   ): Promise<ReadonlyMap<string, readonly string[]>>;
 }
-export class WebsiteDirectoryError extends Error {}
+export class WebsiteDirectoryError extends Error {
+  constructor(message: string);
+}
 export function createWikidataDirectory(options?: {
   endpoint?: string; // default 'https://query.wikidata.org/sparql'
   transport?: SparqlTransport;
@@ -172,7 +179,7 @@ export interface NetworkRequest {
   url: URL;
   address: string; // already checked with isPublicAddress
   headers: Readonly<Record<string, string>>; // includes user-agent
-  signal: AbortSignal; // the crawler aborts it after limits.pageTimeoutMs
+  signal: AbortSignal; // the crawler aborts it when the page's limits.pageTimeoutMs is used up
   maxBytes: number;
 }
 export interface NetworkResponse {
@@ -182,6 +189,10 @@ export interface NetworkResponse {
 }
 export class NetworkError extends Error {
   readonly kind: 'refused' | 'tls' | 'reset' | 'too-large';
+  constructor(
+    kind: 'refused' | 'tls' | 'reset' | 'too-large',
+    message?: string,
+  );
 }
 
 export function createNodeNetwork(): Network;
@@ -190,7 +201,7 @@ export function isPublicAddress(address: string): boolean;
 
 export interface CrawlLimits {
   minIntervalMs: number; // per host
-  pageTimeoutMs: number;
+  pageTimeoutMs: number; // request time of a page's whole redirect chain, waits not counted
   maxPagesPerCompany: number;
   websitePageBudget: number; // pages the website search may use
   maxRedirects: number;
@@ -303,12 +314,16 @@ export function createCrawler(options: {
   userAgent?: string;
 }): Crawler;
 
-/** Verifies candidates in order (FR-005), then looks for the career page (FR-007, FR-008). */
+/**
+ * Verifies candidates in order (FR-005), then looks for the career page (FR-007, FR-008). `onWebsite` is called and
+ * awaited once the website check has ended, before the career search starts, so that the result can be stored.
+ */
 export function checkCompany(
   company: CompanyToCheck,
   candidates: readonly Candidate[],
   crawler: Crawler,
   signal: AbortSignal,
+  onWebsite?: (website: WebsiteCheck) => Promise<void>,
 ): Promise<CompanyCheck>;
 
 /**

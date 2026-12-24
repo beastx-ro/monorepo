@@ -190,6 +190,7 @@ test('US4/AC3: full recheck revisits every eligible company and replaces complet
 
 test.each([
   ['legal name', { legalName: 'Quarzwerk Neue AG' }],
+  ['street', { street: 'Neuweg 3' }],
   ['postcode', { postcode: '8201' }],
 ])(
   'US4/AC4: rechecks website and career when the %s changes',

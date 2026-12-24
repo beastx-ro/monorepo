@@ -223,6 +223,117 @@ test('FR-014: database rows contain no page content, personal details or login d
   }
 });
 
+const secret = 'Syn7hetic-Secret-91';
+const mail = 'first.last@example.invalid';
+const encodedAddress = (query: string) =>
+  encodeURIComponent(`https://other.example/callback?${query}`);
+
+// [description, address of the website, query kept, fragment kept]
+const loginDetails: [string, string, string, string][] = [
+  [
+    'compound names with a separator',
+    `?access_token=${secret}&user_password=${secret}&client_secret=${secret}&keyword=boots&lang=de`,
+    '?keyword=boots&lang=de',
+    '',
+  ],
+  [
+    'camel case names and other spellings',
+    `?userPassword=${secret}&apiKey=${secret}&x-api-key=${secret}&accessKey=${secret}&authToken=${secret}&PASSWORD=${secret}&author=ann&passage=3`,
+    '?author=ann&passage=3',
+    '',
+  ],
+  [
+    'an address with login details inside a parameter',
+    `?redirect=${encodedAddress(`access_token=${secret}&x=1`)}&lang=de`,
+    '?lang=de',
+    '',
+  ],
+  [
+    'an address with login details inside a parameter, encoded twice',
+    `?redirect=${encodeURIComponent(encodedAddress(`password=${secret}`))}&lang=de`,
+    '?lang=de',
+    '',
+  ],
+  ['parameters in the fragment', '', '', `#access_token=${secret}&view=list`],
+  [
+    'an address with login details in a parameter of the fragment',
+    '',
+    '',
+    `#next=${encodedAddress(`token=${secret}`)}&view=list`,
+  ],
+  [
+    'an email address with + before the @ as written',
+    `?contact=first+last@example.invalid&lang=de`,
+    '?lang=de',
+    '',
+  ],
+  [
+    'an email address with + before the @, encoded',
+    `?contact=first%2Blast%40example.invalid&lang=de`,
+    '?lang=de',
+    '',
+  ],
+  [
+    'an email address in the name of a parameter',
+    `?first+last@example.invalid=1&lang=de`,
+    '?lang=de',
+    '',
+  ],
+];
+
+test.each(loginDetails)(
+  'FR-014: stores no login details or email addresses of %s',
+  async (_what, query, keptQuery, fragment) => {
+    const f = site(
+      {
+        '/': { body: uid },
+      },
+      {},
+      `${home}${query}${fragment}`,
+    );
+    const [record] = await f.complete();
+    const website = new URL(record.website!);
+    expect(website.origin + website.pathname).toBe(home);
+    expect(website.search).toBe(keptQuery);
+    if (fragment) {
+      expect(website.hash).toContain('view=list');
+    }
+    const client = await db.connect();
+    try {
+      const { rows } = await client.query(`SELECT
+        (SELECT jsonb_agg(to_jsonb(c)) FROM companies c) AS companies,
+        (SELECT jsonb_agg(to_jsonb(w)) FROM website_results w) AS websites,
+        (SELECT jsonb_agg(to_jsonb(k)) FROM career_results k) AS careers`);
+      const stored = JSON.stringify(rows);
+      for (const text of [
+        secret,
+        mail,
+        'first+last',
+        'first%2Blast',
+        'first last',
+      ])
+        expect(stored).not.toContain(text);
+      expect(stored).not.toMatch(/access_token|user_?password|api_?key/i);
+    } finally {
+      await client.end();
+    }
+  },
+);
+
+test('FR-014: keeps harmless parameters such as keyword, author and lang on a career page, and removes login details from it', async () => {
+  const f = site({
+    '/': {
+      body: `${uid}<a href="/vacancies?keyword=boots&access_token=${secret}&author=ann&lang=de#view=list&user_password=${secret}">Careers</a>`,
+    },
+    '/vacancies': { body: 'No open positions.' },
+  });
+  const [record] = await f.complete();
+  const career = new URL(record.careerPage!);
+  expect(career.pathname).toBe('/vacancies');
+  expect(career.search).toBe('?keyword=boots&author=ann&lang=de');
+  expect(career.hash).toBe('#view=list');
+});
+
 test('FR-015: reports done, left and failed during a run and in its final progress line', async () => {
   const f = fixture(
     db.name,

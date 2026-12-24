@@ -122,6 +122,253 @@ test.each([
   },
 );
 
+const allGuesses = offlineGuesses(
+  'quarzwerk',
+  'quarzwerk-ag',
+  'quarzwerk-gmbh',
+  'quarzwerk-sarl',
+);
+
+function streetFixture(
+  pages: Record<string, FakePage>,
+  overrides: Parameters<typeof company>[1] = {},
+) {
+  return fixture(
+    db.name,
+    [company(1, overrides)],
+    { ...allGuesses, 'employer.example': { pages } },
+    [[first.uid!, [home]]],
+  );
+}
+
+// [description, legal name, street, text of the page]
+const streetEvidence: [string, string, string, string][] = [
+  [
+    'legal name and street with number',
+    'Quarzwerk AG',
+    'Musterweg 7',
+    'Quarzwerk AG, Musterweg 7',
+  ],
+  [
+    'name without AG, street and postcode',
+    'Quarzwerk AG',
+    'Musterweg 7',
+    'Quarzwerk, Musterweg 7, 8200 Schaffhausen',
+  ],
+  [
+    'name without GmbH, street and postcode',
+    'Quarzwerk GmbH',
+    'Musterweg 7',
+    'Quarzwerk · Musterweg 7 · 8200',
+  ],
+  [
+    'name without Sàrl, postcode before street',
+    'Quarzwerk Sàrl',
+    'Musterweg 7',
+    'Quarzwerk, 8200, Musterweg 7',
+  ],
+  [
+    'register "strasse", page "str."',
+    'Quarzwerk AG',
+    'Bahnhofstrasse 12',
+    'Quarzwerk AG, Bahnhofstr. 12',
+  ],
+  [
+    'register "str.", page "straße"',
+    'Quarzwerk AG',
+    'Bahnhofstr. 12',
+    'Quarzwerk AG, Bahnhofstraße 12',
+  ],
+  [
+    'register "straße", page "strasse"',
+    'Quarzwerk AG',
+    'Bahnhofstraße 12',
+    'Quarzwerk AG, Bahnhofstrasse 12',
+  ],
+];
+
+test.each(streetEvidence)(
+  'US1/AC3: verifies by name and street, with no UID (%s)',
+  async (_what, legalName, street, text) => {
+    const f = streetFixture(
+      { '/': { body: `<p>${text}</p>` } },
+      { legalName, street },
+    );
+    expect(await f.complete()).toEqual([
+      expect.objectContaining({
+        websiteOutcome: 'verified',
+        website: home,
+        websiteEvidenceRule: 'name-and-street',
+        websiteEvidencePage: home,
+      }),
+    ]);
+  },
+);
+
+test.each(streetEvidence)(
+  'US1/AC4: stores a group website when name and street are shown with only other UIDs (%s)',
+  async (_what, legalName, street, text) => {
+    const f = streetFixture(
+      {
+        '/': { body: `<p>${text}</p><a href="/contact">Contact</a>` },
+        '/contact': { body: 'CHE-000.000.002' },
+      },
+      { legalName, street },
+    );
+    expect(await f.complete()).toEqual([
+      expect.objectContaining({
+        websiteOutcome: 'group',
+        website: home,
+        websiteEvidenceRule: 'name-and-street-other-uid',
+        websiteEvidencePage: home,
+      }),
+    ]);
+  },
+);
+
+test('US1/AC3: the evidence page is the page that shows name and street together', async () => {
+  const f = streetFixture({
+    '/': { body: '<a href="/legal">Impressum</a>' },
+    '/legal': { body: 'Quarzwerk AG, Musterweg 7' },
+  });
+  expect(await f.complete()).toEqual([
+    expect.objectContaining({
+      websiteOutcome: 'verified',
+      websiteEvidenceRule: 'name-and-street',
+      websiteEvidencePage: new URL('/legal', home).href,
+    }),
+  ]);
+});
+
+test('US1/AC3: name and postcode on a page keep the rule name-and-postcode', async () => {
+  const f = streetFixture({
+    '/': { body: 'Quarzwerk AG, Musterweg 7, 8200 Schaffhausen' },
+  });
+  expect(await f.complete()).toEqual([
+    expect.objectContaining({
+      websiteOutcome: 'verified',
+      websiteEvidenceRule: 'name-and-postcode',
+    }),
+  ]);
+});
+
+test('US1/AC3: the company UID wins over name and street', async () => {
+  const f = streetFixture({
+    '/': { body: `Quarzwerk AG, Musterweg 7 ${uid}` },
+  });
+  expect(await f.complete()).toEqual([
+    expect.objectContaining({
+      websiteOutcome: 'verified',
+      websiteEvidenceRule: 'uid',
+    }),
+  ]);
+});
+
+// [description, text of the home page, text of the contact page]
+const notEvidence: [string, string, string][] = [
+  ['a street without a house number', 'Quarzwerk AG, Musterweg', ''],
+  ['another house number', 'Quarzwerk AG, Musterweg 9', ''],
+  ['a longer house number', 'Quarzwerk AG, Musterweg 70', ''],
+  ['another street with the same number', 'Quarzwerk AG, Dorfweg 7', ''],
+  [
+    'the name without its legal form and only the postcode',
+    'Quarzwerk, 8200',
+    '',
+  ],
+  [
+    'the name without its legal form and only the street',
+    'Quarzwerk, Musterweg 7',
+    '',
+  ],
+  [
+    'the name without its legal form, a street without number and the postcode',
+    'Quarzwerk, Musterweg, 8200',
+    '',
+  ],
+  [
+    'the name without its legal form, another number and the postcode',
+    'Quarzwerk, Musterweg 9, 8200',
+    '',
+  ],
+  [
+    'the street with number but not the name',
+    'Musterweg 7, 8200 Schaffhausen',
+    '',
+  ],
+  [
+    'another company at the same address',
+    'Felsbogen AG, Musterweg 7, 8200',
+    '',
+  ],
+  ['name and street on different pages', 'Quarzwerk AG', 'Musterweg 7'],
+  [
+    'the name on one page and the postcode and street on another',
+    'Quarzwerk',
+    'Musterweg 7, 8200',
+  ],
+];
+
+test.each(notEvidence)(
+  'US1/AC5: stores unverified when the page shows %s',
+  async (_what, homeText, contactText) => {
+    const f = streetFixture({
+      '/': { body: `<p>${homeText}</p><a href="/contact">Contact</a>` },
+      '/contact': { body: contactText },
+    });
+    expect(await f.complete()).toEqual([
+      expect.objectContaining({
+        websiteOutcome: 'unverified',
+        website: null,
+        websiteEvidenceRule: null,
+        websiteEvidencePage: null,
+      }),
+    ]);
+  },
+);
+
+test('US1/AC5: a company without a street gets no street evidence', async () => {
+  const f = streetFixture(
+    { '/': { body: 'Quarzwerk, Musterweg 7' } },
+    { street: null, postcode: null },
+  );
+  expect(await f.complete()).toEqual([
+    expect.objectContaining({ websiteOutcome: 'unverified' }),
+  ]);
+});
+
+test('FR-005: reads the page linked as Impressum rather than an earlier link with only /legal/ in its path', async () => {
+  const f = streetFixture({
+    '/': {
+      body: `<a href="/legal/warranty">Garantie</a><a href="/impressum">Impressum</a>`,
+    },
+    '/legal/warranty': { body: 'Warranty terms.' },
+    '/impressum': { body: uid },
+  });
+  expect(await f.complete()).toEqual([
+    expect.objectContaining({
+      websiteOutcome: 'verified',
+      websiteEvidenceRule: 'uid',
+      websiteEvidencePage: new URL('/impressum', home).href,
+    }),
+  ]);
+  expect(f.web.requests.map(({ path }) => path)).not.toContain(
+    '/legal/warranty',
+  );
+});
+
+test('FR-005: a link that only says legal is still read when no other link matches', async () => {
+  const f = streetFixture({
+    '/': { body: '<a href="/terms">Legal</a>' },
+    '/terms': { body: uid },
+  });
+  expect(await f.complete()).toEqual([
+    expect.objectContaining({
+      websiteOutcome: 'verified',
+      websiteEvidencePage: new URL('/terms', home).href,
+    }),
+  ]);
+});
+
 test('US1/AC6: retains a company with no reachable candidate', async () => {
   const f = fixture(db.name, [first], guesses);
   expect(await f.complete()).toEqual([

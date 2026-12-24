@@ -1,3 +1,4 @@
+import type { ServerResponse } from 'node:http';
 import { performance } from 'node:perf_hooks';
 import { expect, test } from 'vitest';
 import { httpSparqlTransport, USER_AGENT } from './index.ts';
@@ -74,6 +75,70 @@ test('retries transient HTTP errors at most three attempts with 2 s and 4 s paus
       expect(times).toHaveLength(3);
       expect(times[1] - times[0]).toBeGreaterThanOrEqual(1950);
       expect(times[2] - times[1]).toBeGreaterThanOrEqual(3950);
+    },
+  );
+});
+
+const whole = JSON.stringify(result);
+const cutOff: [string, (res: ServerResponse) => void][] = [
+  [
+    'ends in the middle of the JSON',
+    (res) =>
+      res
+        .writeHead(200, { 'content-type': 'application/sparql-results+json' })
+        .end(whole.slice(0, Math.floor(whole.length / 2))),
+  ],
+  [
+    'is cut off by a closed connection',
+    (res) => {
+      res.writeHead(200, {
+        'content-type': 'application/sparql-results+json',
+        'content-length': String(whole.length),
+      });
+      res.write(whole.slice(0, Math.floor(whole.length / 2)));
+      setImmediate(() => res.destroy());
+    },
+  ],
+];
+
+test.each(cutOff)(
+  'tries an answer again when it %s, then returns the complete one',
+  async (_what, cut) => {
+    const times: number[] = [];
+    await localHttp(
+      (_req, res) => {
+        times.push(performance.now());
+        if (times.length < 2) cut(res);
+        else
+          res
+            .writeHead(200, {
+              'content-type': 'application/sparql-results+json',
+            })
+            .end(whole);
+      },
+      async (endpoint) => {
+        expect(await httpSparqlTransport()(endpoint.href, query)).toEqual(
+          result,
+        );
+        expect(times).toHaveLength(2);
+        expect(times[1] - times[0]).toBeGreaterThanOrEqual(1950);
+      },
+    );
+  },
+);
+
+test('gives up after three cut-off answers', async () => {
+  let requests = 0;
+  await localHttp(
+    (_req, res) => {
+      requests++;
+      cutOff[0][1](res);
+    },
+    async (endpoint) => {
+      await expect(
+        httpSparqlTransport()(endpoint.href, query),
+      ).rejects.toThrow();
+      expect(requests).toBe(3);
     },
   );
 });

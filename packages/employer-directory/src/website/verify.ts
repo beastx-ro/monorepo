@@ -12,6 +12,7 @@ export interface CompanyToCheck {
   registerId: string;
   uid: string | null;
   legalName: string;
+  street: string | null;
   postcode: string | null;
 }
 
@@ -24,7 +25,11 @@ export type WebsiteOutcome =
   | 'needs-browser'
   | 'failed';
 export type EvidenceRule =
-  'uid' | 'name-and-postcode' | 'name-and-postcode-other-uid';
+  | 'uid'
+  | 'name-and-postcode'
+  | 'name-and-postcode-other-uid'
+  | 'name-and-street'
+  | 'name-and-street-other-uid';
 
 export type WebsiteCheck =
   | {

@@ -38,7 +38,7 @@ WHERE {
 function pageQuery(canton: CantonCode, limit: number, offset: number): string {
   return `PREFIX schema: <http://schema.org/>
 SELECT ?company ?uid ?legalName ?legalFormCode ?legalFormName ?street ?postcode ?locality
-       ?municipalityId ?municipalityName ?purpose
+       ?municipalityId ?municipalityName ?municipality ?purpose
 WHERE {
   GRAPH <${GRAPH}> {
     ?company schema:legalName ?legalName .
@@ -80,6 +80,7 @@ const FIELDS = [
   'locality',
   'municipalityId',
   'municipalityName',
+  'municipality',
   'purpose',
 ] as const;
 
@@ -158,6 +159,19 @@ export function createLindasRegister(
             );
           return value;
         };
+        // A municipality without an entry of its own (such as 700) must not stop an import.
+        const municipalityIri = text('municipality');
+        const municipalityId =
+          text('municipalityId') ??
+          (municipalityIri
+            ? municipalityIri.slice(municipalityIri.lastIndexOf('/') + 1) ||
+              null
+            : null);
+        if (!municipalityId)
+          throw new RegisterError(
+            'incomplete',
+            `the register has no municipality for company ${registerId}`,
+          );
         const uid = text('uid')
           ?.replace(/[^A-Za-z0-9]/g, '')
           .toUpperCase();
@@ -170,8 +184,9 @@ export function createLindasRegister(
           street: text('street'),
           postcode: text('postcode'),
           locality: text('locality'),
-          municipalityId: required('municipalityId'),
-          municipalityName: required('municipalityName'),
+          municipalityId,
+          municipalityName:
+            text('municipalityName') ?? text('locality') ?? municipalityId,
           canton,
           purpose: text('purpose'),
         };

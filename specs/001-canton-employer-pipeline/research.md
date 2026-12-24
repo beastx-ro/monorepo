@@ -52,11 +52,11 @@ application/sparql-results+json`), graph `<https://lindas.admin.ch/foj/zefix>`. 
 The queries project these variables, and test fixtures use the same names. All values are strings; optional ones are
 left out of a binding when missing.
 
-| Query     | Variables                                                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| count     | `count`                                                                                                                                                       |
-| companies | `company` (IRI), `uid?`, `legalName`, `legalFormCode`, `legalFormName`, `street?`, `postcode?`, `locality?`, `municipalityId`, `municipalityName`, `purpose?` |
-| Wikidata  | `uid` (`CHE-123.456.789`), `website` (IRI)                                                                                                                    |
+| Query     | Variables                                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| count     | `count`                                                                                                                                                                              |
+| companies | `company` (IRI), `uid?`, `legalName`, `legalFormCode`, `legalFormName`, `street?`, `postcode?`, `locality?`, `municipalityId`, `municipalityName`, `municipality?` (IRI), `purpose?` |
+| Wikidata  | `uid` (`CHE-123.456.789`), `website` (IRI)                                                                                                                                           |
 
 The register ID is the last path segment of `company`. The canton is the one asked for. Example binding:
 

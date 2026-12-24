@@ -13,7 +13,7 @@ Stored as `text` with `CHECK` constraints, so only these values can be stored.
 | Name             | Values                                                                                                                                                |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | website outcome  | `verified`, `group`, `unverified`, `not-found`, `not-allowed`, `needs-browser`, `failed`                                                              |
-| evidence rule    | `uid`, `name-and-postcode`, `name-and-postcode-other-uid`                                                                                             |
+| evidence rule    | `uid`, `name-and-postcode`, `name-and-postcode-other-uid`, `name-and-street`, `name-and-street-other-uid`                                             |
 | candidate source | `wikidata`, `guess`                                                                                                                                   |
 | career outcome   | `found`, `not-found`, `not-allowed`, `needs-browser`, `failed`                                                                                        |
 | platform         | `refline`, `umantis`, `successfactors`, `workday`, `softgarden`, `teamtailor`, `personio`, `smartrecruiters`, `greenhouse`, `lever`, `not-recognised` |
@@ -119,7 +119,7 @@ transaction:
 1. Each listed company is inserted or updated by `register_id`. `registered = true`, `last_imported_at = now`,
    `in_liquidation` from the legal name.
 2. New company not in liquidation → `website_due = true`.
-3. Existing company whose `legal_name` or `postcode` changed and which isn't in liquidation → `website_due = true`
+3. Existing company whose `legal_name`, `street` or `postcode` changed and which isn't in liquidation → `website_due = true`
    (US4/AC4).
 4. Company that left liquidation, or came back after being "no longer registered", and isn't in liquidation →
    `website_due = true`.

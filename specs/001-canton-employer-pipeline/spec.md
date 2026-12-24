@@ -12,10 +12,11 @@
 
 ### Session 2026-12-24
 
-- Q: If a subsidiary appears only on its parent group's site, does that site count as its verified website? → A: Yes, as a separate "group website" result, if it shows the subsidiary's legal name together with its postcode. Career pages are looked for and the summary counts these separately.
+- Q: If a subsidiary appears only on its parent group's site, does that site count as its verified website? → A: Yes, as a separate "group website" result, if it shows the subsidiary's legal name together with its address. Career pages are looked for and the summary counts these separately.
 - Q: Are companies in liquidation checked for websites and career pages? → A: No. They are imported and marked "in liquidation", but not checked. They are left out of the coverage percentages and their number is shown separately.
 - Q: Does a company keep its last good result when a recheck fails for a temporary reason? → A: Yes, with its original date and the failed recheck recorded next to it. The next run tries again. A completed check always replaces the old result, even if it finds nothing.
 - Q: May runs of two cantons overlap? → A: No. Only one run at a time, so that the limit of one visit per second holds for websites that companies of both cantons use.
+- Q: A trial with 61 real companies missed correct websites that leave out the legal form or show another postcode than the register. Does the street count as evidence? → A: Yes. The legal name with the street and house number is enough, and so is the name without its legal form with the street, house number and postcode.
 - Q: Is a spreadsheet export needed? → A: No. The results stay in the database, and the summary shows the coverage.
 
 ## User Scenarios & Testing _(mandatory)_
@@ -32,9 +33,9 @@ A maintainer names a canton. The system imports every company registered there f
 
 1. **Given** a canton with registered companies of several legal forms, **When** the maintainer runs the pipeline for it, **Then** every one of them is stored once with its register ID, UID, legal name, legal form, address, municipality, canton and purpose (where the register has them), and companies in other cantons are not.
 2. **Given** a candidate website that shows the company's UID on its home, legal notice or contact page, **When** it is checked, **Then** it is stored as the company's verified website, with the page and the rule that verified it.
-3. **Given** a candidate website that shows the company's legal name and postcode together on one of those pages, but no UID at all, **When** it is checked, **Then** it is stored as verified in the same way.
-4. **Given** a candidate website that shows the company's legal name and postcode together, but only other companies' UIDs, **When** it is checked, **Then** it is stored as the company's "group website", with the page and rule, and not as a verified website of its own.
-5. **Given** a candidate website that shows neither the company's UID nor its legal name and postcode together, **When** it is checked, **Then** it is stored as "unverified" and is not presented as the company's website.
+3. **Given** a candidate website that shows the company's name and address together (FR-005) on one of those pages, but no UID at all, **When** it is checked, **Then** it is stored as verified in the same way.
+4. **Given** a candidate website that shows the company's name and address together, but only other companies' UIDs, **When** it is checked, **Then** it is stored as the company's "group website", with the page and rule, and not as a verified website of its own.
+5. **Given** a candidate website that shows neither the company's UID nor its name and address together, **When** it is checked, **Then** it is stored as "unverified" and is not presented as the company's website.
 6. **Given** a company with no reachable candidate website, **When** it is checked, **Then** its website is "not found" and the company stays in the results.
 7. **Given** a company whose legal name in the register shows that it is in liquidation ("in Liquidation", "en liquidation", "in liquidazione"), **When** the pipeline runs, **Then** it is stored and marked "in liquidation", and no website or career page is looked for.
 
@@ -87,7 +88,7 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 1. **Given** a run that was interrupted, **When** the maintainer runs the same canton again, **Then** it continues with the companies not yet checked and doesn't repeat completed checks.
 2. **Given** a processed canton and a register with new, changed and removed companies, **When** the maintainer runs it again, **Then** new companies are added and checked, changed details are updated, and removed companies are kept but marked "no longer registered" and left out of summaries.
 3. **Given** a processed canton, **When** the maintainer asks for a full recheck, **Then** every registered company that isn't in liquidation is checked again, and each completed check replaces the old result, even if it finds nothing.
-4. **Given** a company whose legal name or postcode changed in the register, and which isn't in liquidation, **When** the canton is run again, **Then** its website and career page are checked again.
+4. **Given** a company whose legal name, street or postcode changed in the register, and which isn't in liquidation, **When** the canton is run again, **Then** its website and career page are checked again.
 5. **Given** a company with a stored result from a completed check, **When** a recheck fails, for example because the website times out, **Then** the stored result and its date are kept, the failed recheck is recorded with its date and reason, and the next run tries again.
 
 ---
@@ -112,7 +113,7 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 - **FR-002**: The system MUST mark companies in liquidation and not check them, as described in Stories 1 and 3.
 - **FR-003**: The system MUST identify a company by its register ID, so that importing it again never creates a duplicate.
 - **FR-004**: The system MUST look for company websites using only free methods and MUST NOT make any paid request.
-- **FR-005**: The system MUST decide whose website it is from its home, legal notice and contact pages, and store the page and rule that decided it. It is the company's verified website when it shows the company's UID, or its legal name together with its postcode and no UID at all. It is its group website when it shows the legal name together with the postcode, but only other companies' UIDs. Otherwise it is unverified.
+- **FR-005**: The system MUST decide whose website it is from its home, legal notice and contact pages, and store the page and rule that decided it. It is the company's verified website when it shows the company's UID, or its name and address together and no UID at all. It is its group website when it shows the name and address together, but only other companies' UIDs. Otherwise it is unverified. Name and address are together when one page shows the legal name with the postcode, the legal name with the street and house number, or the name without its legal form with the street, house number and postcode.
 - **FR-006**: The system MUST keep verified, group and unverified websites apart, and never look for career pages on unverified ones.
 - **FR-007**: The system MUST find career pages linked from verified and group websites in German, French, Italian and English, including on other domains.
 - **FR-008**: The system MUST recognise at least these recruitment platforms: Refline, Umantis, SuccessFactors, Workday, softgarden, Teamtailor, Personio, SmartRecruiters, Greenhouse and Lever.

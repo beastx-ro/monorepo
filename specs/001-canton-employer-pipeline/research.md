@@ -129,7 +129,8 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
 - **Decision**: For each candidate, fetch its home page and, if they are linked from it, one legal notice page and one
   contact page on the same site (same host after redirects, or the same host with or without `www.`).
   - Legal notice link text or path: impressum, imprint, legal notice, mentions légales, informations légales, note
-    legali, colophon, rechtliche hinweise, legal.
+    legali, colophon, rechtliche hinweise, legal. The bare word "legal" counts only when no link matches one of the others: a
+    shop's warranty terms can be under `/legal/` too.
   - Contact link text or path: kontakt, contact, contatti, contatto, kontaktieren.
   - Text is the visible text of the page (no `script`, `style`, `template` or `noscript`), with NFKC normalisation,
     lower-case, diacritics removed, every run of whitespace, punctuation and dashes turned into one space.
@@ -138,10 +139,16 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
     digits in these spellings is "another UID".
   - **Name and postcode together**: the normalised legal name, without the liquidation suffix, and the company's 4-digit
     postcode as a separate word both appear on the same page.
+  - **Name and street together**: on the same page, either the normalised legal name and the street with its house
+    number, or the name without its legal form, the street with its house number and the postcode. The street is
+    compared like the name, with `str.`, `strasse` and `straße` counting as the same, also at the end of a word. A
+    street without a number doesn't count. Only a legal form at the end of the name is left out (AG, SA, GmbH, Sàrl,
+    Sagl, KlG, KmG, SNC, Ltd, Limited, LLC), and only if a name remains.
   - Over the checked pages of one candidate: the company's UID on any page → **verified**, rule `uid`, evidence that
     page. Otherwise name and postcode together on a page and no UID on any checked page → **verified**, rule
     `name-and-postcode`. Otherwise name and postcode together on a page and only other UIDs → **group website**, rule
-    `name-and-postcode-other-uid`. Otherwise **unverified**.
+    `name-and-postcode-other-uid`. If no page shows name and postcode together, the same applies to name and street
+    together, with the rules `name-and-street` and `name-and-street-other-uid`. Otherwise **unverified**.
 - **Excluded sites**: candidates whose final address, after redirects, is on a social network (facebook.com,
   instagram.com, linkedin.com, x.com, twitter.com, youtube.com, tiktok.com, xing.com), a business directory (zefix.ch,
   zefix.admin.ch, moneyhouse.ch, local.ch, search.ch, help.ch, easymonitoring.ch, monetas.ch, firmenwissen.ch,
@@ -201,8 +208,13 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
   as one page, and every hop waits its turn. The website search stops when 8 pages are used, so that the career search
   has at least 2.
 - **Stored addresses**: before an address is stored, its user name and password are removed, and so is every query
-  parameter whose decoded name or value contains an email address. An address with an email address in its path or
-  fragment is cut before that segment. Everything else stays, because some platforms need the query.
+  parameter whose name or value, as written or decoded, contains an email address, and every query parameter that holds
+  login details. A name holds login details when one of its words is user, username, login, pass, passwd, password, pwd,
+  token, secret, auth, credential, credentials or apikey, or when it has the words api key or access key. Words are
+  split at `_`, `-`, `.` and capital letters, in any case, so `access_token`, `userPassword` and `apiKey` are removed
+  and `keyword` and `author` stay. A parameter whose decoded value is itself an address with such a parameter is
+  removed. A fragment with parameters follows the same rules. An address with an email address in its path or fragment
+  is cut before that segment. Everything else stays, because some platforms need the query.
 - **Private networks**: every host name is resolved first, and the request goes to the resolved address (the address is
   pinned, so the name can't resolve differently between check and request). If any address of a host is not a public
   unicast address (`ipaddr.js` range other than `unicast`: loopback, private, link-local, carrier-grade NAT, multicast,

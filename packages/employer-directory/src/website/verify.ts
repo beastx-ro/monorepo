@@ -89,6 +89,24 @@ function nameOf(legalName: string): string {
   );
 }
 
+const NOT_A_STREET = ['c o', 'postfach', 'case postale', 'casella postale'];
+
+/**
+ * The lines of the register's street that can show where a company is: each normalised by itself, with a house
+ * number, and without c/o and PO box lines.
+ */
+function streetLinesOf(street: string | null): string[] {
+  if (!street) return [];
+  return street
+    .split(/\r\n|[\n\r\u2028\u2029]/)
+    .map((line) => normaliseStreets(line))
+    .filter(
+      (line) =>
+        /\d/.test(line) &&
+        !NOT_A_STREET.some((marker) => containsPhrase(line, marker)),
+    );
+}
+
 /** FR-005: the rules that decide whose website a candidate is, over the pages that were read. */
 function judge(
   company: CompanyToCheck,
@@ -100,14 +118,11 @@ function judge(
   const postcode = company.postcode ? normalise(company.postcode) : '';
   const own = company.uid?.toUpperCase() ?? null;
   const shortName = withoutLegalForm(name);
-  const street = company.street ? normaliseStreets(company.street) : '';
-  // A street counts only with its house number.
-  const streetWithNumber = /\d/.test(street) ? street : '';
+  const streetLines = streetLinesOf(company.street);
   const facts = pages.map((entry) => {
     const text = normalise(entry.page.text);
     const streets = normaliseStreets(entry.page.text);
-    const hasStreet =
-      streetWithNumber !== '' && containsPhrase(streets, streetWithNumber);
+    const hasStreet = streetLines.some((line) => containsPhrase(streets, line));
     return {
       url: entry.url,
       uids: findUids(entry.page.text),

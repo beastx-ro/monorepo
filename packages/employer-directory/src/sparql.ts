@@ -31,7 +31,7 @@ function abortError(): DOMException {
   return new DOMException('The operation was aborted', 'AbortError');
 }
 
-/** POSTs the query with the crawler's User-Agent, 60 s timeout, 3 attempts with pauses of 2 and 4 s. */
+/** POSTs the query with the crawler's User-Agent, 60 s timeout, 3 attempts with pauses of 2 and 4 s. An answer that isn't complete JSON is tried again too. */
 export function httpSparqlTransport(
   options: { userAgent?: string; timeoutMs?: number } = {},
 ): SparqlTransport {

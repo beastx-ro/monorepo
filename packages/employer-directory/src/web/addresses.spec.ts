@@ -92,3 +92,76 @@ test('cleans the parameters of a fragment and keeps the rest', () => {
     'https://a.example/j',
   );
 });
+
+function nested(levels: number): string {
+  let value = 'https://y.example/?lang=de';
+  for (let i = 0; i < levels; i++)
+    value = `https://x.example/?u=${encodeURIComponent(value)}`;
+  return value;
+}
+
+function seconds(run: () => void): number {
+  const start = performance.now();
+  run();
+  return (performance.now() - start) / 1000;
+}
+
+test.each([
+  [
+    'a query of 100,000 characters without an at sign',
+    () => `https://x.example/?q=${'a'.repeat(100_000)}`,
+  ],
+  [
+    'a path of 100,000 characters without an at sign',
+    () => `https://x.example/${'a'.repeat(100_000)}`,
+  ],
+  [
+    'a path of 100,000 at signs',
+    () => `https://x.example/${'@'.repeat(100_000)}`,
+  ],
+  [
+    'a query of 100,000 characters with dots and at signs',
+    () => `https://x.example/?q=${'a@.'.repeat(33_000)}`,
+  ],
+  [
+    'a fragment of 100,000 characters',
+    () => `https://x.example/#${'a'.repeat(100_000)}`,
+  ],
+  ['addresses nested 8 levels', () => nested(8)],
+  ['addresses nested as deeply as 100,000 characters allow', () => nested(126)],
+])('cleans %s in well under a second', (_, make) => {
+  const address = make();
+  expect(seconds(() => cleanAddress(address))).toBeLessThan(0.5);
+});
+
+test('removes a parameter nested too deeply to check', () => {
+  const cleaned = cleanAddress(`${nested(126)}&lang=de`);
+  expect(cleaned).toContain('lang=de');
+  expect(cleaned).not.toContain('u=');
+});
+
+test('keeps a redirect address nested a few levels without login details', () => {
+  const address = nested(3);
+  expect(cleanAddress(address)).toBe(address);
+});
+
+test('removes a nested address with login details at its deepest level', () => {
+  const inner = encodeURIComponent('https://y.example/?token=1');
+  const address = `https://x.example/?u=${encodeURIComponent(`https://z.example/?v=${inner}`)}&lang=de`;
+  expect(cleanAddress(address)).toBe('https://x.example/?lang=de');
+});
+
+test.each([
+  ['a@b.c', true],
+  ['a@b.', false],
+  ['a@.c', false],
+  ['@b.c', false],
+  ['a@@b.c', false],
+  ['a@@b.c@d.e', true],
+  ['a b@c.d', true],
+  ['a@b/c.d', false],
+  ['x@y@b.c', true],
+])('an email address in a path segment: %s is %s', (text, removed) => {
+  const cleaned = cleanAddress(`https://a.example/p/${text}/q`);
+  expect(cleaned === 'https://a.example/p/').toBe(removed);
+});

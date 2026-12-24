@@ -44,13 +44,13 @@
 
 ### Implementation
 
-- [ ] T013 [P] Implement the cantons in `src/cantons.ts`
-- [ ] T014 Write `src/store/migrations/0001_initial.sql` with the tables, enumerations, constraints and indexes in data-model.md. Each of these fields is defined in data-model.md: `companies.register_id`, `companies.uid`, `companies.legal_name`, `companies.legal_form_code`, `companies.legal_form_name`, `companies.street`, `companies.postcode`, `companies.locality`, `companies.municipality_id`, `companies.municipality_name`, `companies.canton`, `companies.purpose`, `companies.in_liquidation`, `companies.registered`, `companies.first_imported_at`, `companies.last_imported_at`, `companies.website_due`, `companies.career_due`, `website_results.register_id`, `website_results.outcome`, `website_results.address`, `website_results.candidate_source`, `website_results.evidence_page`, `website_results.evidence_rule`, `website_results.reason`, `website_results.checked_at`, `website_results.failed_at`, `website_results.failed_reason`, `career_results.register_id`, `career_results.outcome`, `career_results.address`, `career_results.platform`, `career_results.reason`, `career_results.checked_at`, `career_results.failed_at`, `career_results.failed_reason`, `runs.id`, `runs.canton`, `runs.full_recheck`, `runs.status`, `runs.started_at`, `runs.ended_at`, `runs.register_imported_at`, `runs.companies_to_check`, `runs.companies_done`, `runs.companies_failed`, `runs.reason`, `schema_migrations.version`, `schema_migrations.applied_at`
-- [ ] T015 Implement `openStore` (create the database if missing, apply migrations under a lock, `EMPLOYER_DIRECTORY_DATABASE`) in `src/store/store.ts` (depends on T014)
-- [ ] T016 [P] Implement `isPublicAddress` in `src/web/address-policy.ts` and `createNodeNetwork` in `src/web/node-network.ts`
-- [ ] T017 [P] Implement visible text, links, iframe and script sources, base address and charset in `src/web/html.ts`
-- [ ] T018 Implement `createCrawler` in `src/web/crawler.ts` and `src/web/robots.ts`: address check on every hop, robots.txt cache, per-host rate limit, redirects, timeouts, page budget, clean stored addresses, failure reasons and the "needs a browser" and "not allowed" rules in research.md (depends on T016, T017)
-- [ ] T019 Implement `main`, argument parsing and usage before the database is opened, exit codes and `productionDependencies` in `src/cli/main.ts` and `src/cli/dependencies.ts` (depends on T013, T015)
+- [x] T013 [P] Implement the cantons in `src/cantons.ts`
+- [x] T014 Write `src/store/migrations/0001_initial.sql` with the tables, enumerations, constraints and indexes in data-model.md. Each of these fields is defined in data-model.md: `companies.register_id`, `companies.uid`, `companies.legal_name`, `companies.legal_form_code`, `companies.legal_form_name`, `companies.street`, `companies.postcode`, `companies.locality`, `companies.municipality_id`, `companies.municipality_name`, `companies.canton`, `companies.purpose`, `companies.in_liquidation`, `companies.registered`, `companies.first_imported_at`, `companies.last_imported_at`, `companies.website_due`, `companies.career_due`, `website_results.register_id`, `website_results.outcome`, `website_results.address`, `website_results.candidate_source`, `website_results.evidence_page`, `website_results.evidence_rule`, `website_results.reason`, `website_results.checked_at`, `website_results.failed_at`, `website_results.failed_reason`, `career_results.register_id`, `career_results.outcome`, `career_results.address`, `career_results.platform`, `career_results.reason`, `career_results.checked_at`, `career_results.failed_at`, `career_results.failed_reason`, `runs.id`, `runs.canton`, `runs.full_recheck`, `runs.status`, `runs.started_at`, `runs.ended_at`, `runs.register_imported_at`, `runs.companies_to_check`, `runs.companies_done`, `runs.companies_failed`, `runs.reason`, `schema_migrations.version`, `schema_migrations.applied_at`
+- [x] T015 Implement `openStore` (create the database if missing, apply migrations under a lock, `EMPLOYER_DIRECTORY_DATABASE`) in `src/store/store.ts` (depends on T014)
+- [x] T016 [P] Implement `isPublicAddress` in `src/web/address-policy.ts` and `createNodeNetwork` in `src/web/node-network.ts`
+- [x] T017 [P] Implement visible text, links, iframe and script sources, base address and charset in `src/web/html.ts`
+- [x] T018 Implement `createCrawler` in `src/web/crawler.ts` and `src/web/robots.ts`: address check on every hop, robots.txt cache, per-host rate limit, redirects, timeouts, page budget, clean stored addresses, failure reasons and the "needs a browser" and "not allowed" rules in research.md (depends on T016, T017)
+- [x] T019 Implement `main`, argument parsing and usage before the database is opened, exit codes and `productionDependencies` in `src/cli/main.ts` and `src/cli/dependencies.ts` (depends on T013, T015)
 
 **Checkpoint**: The command starts, creates its database and rejects unknown cantons
 
@@ -73,17 +73,17 @@
 
 ### Implementation for User Story 1
 
-- [ ] T026 [P] [US1] Implement `httpSparqlTransport` in `src/sparql.ts`
-- [ ] T027 [US1] Implement `createLindasRegister` and `isInLiquidation` in `src/register/lindas.ts` (depends on T026)
-- [ ] T028 [US1] Implement `createWikidataDirectory` in `src/wikidata/wikidata.ts` (depends on T026)
-- [ ] T029 [P] [US1] Implement `guessCandidates`, following research.md "Guessing websites from the legal name", and `candidatesFor` in `src/website/candidates.ts` and the excluded sites in `src/website/excluded-sites.ts`
-- [ ] T030 [US1] Implement the verification rules (FR-005) and how candidates combine into one result in `src/website/verify.ts` (depends on T018, T029)
-- [ ] T031 [US1] Implement the import of a new canton in one transaction, setting `companies.in_liquidation`, `companies.registered` and `companies.website_due` as defined in data-model.md, in `src/store/companies.ts` and `src/pipeline/import.ts` (depends on T015)
-- [ ] T032 [US1] Implement storing website results in `src/store/results.ts`, following data-model.md for `website_results.outcome`, `website_results.candidate_source`, `website_results.evidence_rule` and `website_results.failed_reason` (depends on T015)
-- [ ] T033 [US1] Implement `checkCompany` for the website part, with `onWebsite`, in `src/pipeline/check-company.ts` (depends on T030)
-- [ ] T034 [US1] Implement the run loop with 8 companies at a time, the `runs` record (`runs.status` as defined in data-model.md), the lock per canton, storing the website result from `onWebsite`, and progress in `src/pipeline/run.ts` and `src/store/runs.ts` (depends on T031, T032, T033)
-- [ ] T035 [US1] Implement the `run` command and its messages in `src/cli/run.ts` (depends on T034)
-- [ ] T036 [US1] Implement `readCompanies`, `readAllCompanies` and `readRuns` in `src/store/read.ts`
+- [x] T026 [P] [US1] Implement `httpSparqlTransport` in `src/sparql.ts`
+- [x] T027 [US1] Implement `createLindasRegister` and `isInLiquidation` in `src/register/lindas.ts` (depends on T026)
+- [x] T028 [US1] Implement `createWikidataDirectory` in `src/wikidata/wikidata.ts` (depends on T026)
+- [x] T029 [P] [US1] Implement `guessCandidates`, following research.md "Guessing websites from the legal name", and `candidatesFor` in `src/website/candidates.ts` and the excluded sites in `src/website/excluded-sites.ts`
+- [x] T030 [US1] Implement the verification rules (FR-005) and how candidates combine into one result in `src/website/verify.ts` (depends on T018, T029)
+- [x] T031 [US1] Implement the import of a new canton in one transaction, setting `companies.in_liquidation`, `companies.registered` and `companies.website_due` as defined in data-model.md, in `src/store/companies.ts` and `src/pipeline/import.ts` (depends on T015)
+- [x] T032 [US1] Implement storing website results in `src/store/results.ts`, following data-model.md for `website_results.outcome`, `website_results.candidate_source`, `website_results.evidence_rule` and `website_results.failed_reason` (depends on T015)
+- [x] T033 [US1] Implement `checkCompany` for the website part, with `onWebsite`, in `src/pipeline/check-company.ts` (depends on T030)
+- [x] T034 [US1] Implement the run loop with 8 companies at a time, the `runs` record (`runs.status` as defined in data-model.md), the lock per canton, storing the website result from `onWebsite`, and progress in `src/pipeline/run.ts` and `src/store/runs.ts` (depends on T031, T032, T033)
+- [x] T035 [US1] Implement the `run` command and its messages in `src/cli/run.ts` (depends on T034)
+- [x] T036 [US1] Implement `readCompanies`, `readAllCompanies` and `readRuns` in `src/store/read.ts`
 
 **Checkpoint**: A canton can be imported and its websites found
 
@@ -103,10 +103,10 @@
 
 ### Implementation for User Story 2
 
-- [ ] T040 [P] [US2] Implement `PLATFORM_NAMES` and `detectPlatform` in `src/careers/platforms.ts`
-- [ ] T041 [P] [US2] Implement the career link keywords and their ranking in `src/careers/career-links.ts`
-- [ ] T042 [US2] Implement `checkCareerPage` in `src/careers/check-career-page.ts` and call the career search from `checkCompany` in `src/pipeline/check-company.ts` (depends on T040, T041)
-- [ ] T043 [US2] Store career results in `src/store/results.ts` and `src/pipeline/run.ts`, following data-model.md for `career_results.outcome`, `career_results.platform`, `career_results.failed_reason` and `companies.career_due` (depends on T042)
+- [x] T040 [P] [US2] Implement `PLATFORM_NAMES` and `detectPlatform` in `src/careers/platforms.ts`
+- [x] T041 [P] [US2] Implement the career link keywords and their ranking in `src/careers/career-links.ts`
+- [x] T042 [US2] Implement `checkCareerPage` in `src/careers/check-career-page.ts` and call the career search from `checkCompany` in `src/pipeline/check-company.ts` (depends on T040, T041)
+- [x] T043 [US2] Store career results in `src/store/results.ts` and `src/pipeline/run.ts`, following data-model.md for `career_results.outcome`, `career_results.platform`, `career_results.failed_reason` and `companies.career_due` (depends on T042)
 
 **Checkpoint**: Employers have career pages and platforms
 
@@ -125,8 +125,8 @@
 
 ### Implementation for User Story 3
 
-- [ ] T046 [US3] Implement `readSummary` in `src/store/summary.ts`
-- [ ] T047 [US3] Implement `formatSummary` in `src/report/summary.ts` and the `summary` command in `src/cli/summary.ts` (depends on T046)
+- [x] T046 [US3] Implement `readSummary` in `src/store/summary.ts`
+- [x] T047 [US3] Implement `formatSummary` in `src/report/summary.ts` and the `summary` command in `src/cli/summary.ts` (depends on T046)
 
 **Checkpoint**: The team can read the coverage of a canton
 
@@ -146,9 +146,9 @@
 
 ### Implementation for User Story 4
 
-- [ ] T051 [US4] Implement updates, removals, returns and `--recheck` with the due rules in data-model.md "Import" in `src/pipeline/import.ts` and `src/store/companies.ts`
-- [ ] T052 [US4] Keep completed results when a later check fails, setting `website_results.failed_at` and `career_results.failed_at` as defined in data-model.md, in `src/store/results.ts`
-- [ ] T053 [US4] Implement interruption, resuming from the due flags, `checkCareerPage` for companies with only `companies.career_due`, and marking abandoned runs in `src/pipeline/run.ts` and `src/store/runs.ts` (depends on T051, T052)
+- [x] T051 [US4] Implement updates, removals, returns and `--recheck` with the due rules in data-model.md "Import" in `src/pipeline/import.ts` and `src/store/companies.ts`
+- [x] T052 [US4] Keep completed results when a later check fails, setting `website_results.failed_at` and `career_results.failed_at` as defined in data-model.md, in `src/store/results.ts`
+- [x] T053 [US4] Implement interruption, resuming from the due flags, `checkCareerPage` for companies with only `companies.career_due`, and marking abandoned runs in `src/pipeline/run.ts` and `src/store/runs.ts` (depends on T051, T052)
 
 **Checkpoint**: All stories work
 
@@ -156,8 +156,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T054 [P] Describe the package, its commands and its database in `README.md`, and add the package to the layout in the repository's own `README.md` (at the repository root)
-- [ ] T055 Run the automated checks in `specs/001-canton-employer-pipeline/quickstart.md` section 1, including `pnpm verify`, and check that no test database is left behind
+- [x] T054 [P] Describe the package, its commands and its database in `README.md`, and add the package to the layout in the repository's own `README.md` (at the repository root)
+- [x] T055 Run the automated checks in `specs/001-canton-employer-pipeline/quickstart.md` section 1, including `pnpm verify`, and check that no test database is left behind
 
 The real run in quickstart.md section 2 visits company websites, so the user starts it after merging. It measures SC-002 to SC-004 and is not a task here.
 

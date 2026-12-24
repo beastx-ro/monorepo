@@ -1,5 +1,5 @@
 {
-  "$comment": "Who runs each role of /spec and /build, with which model and effort. who: same = the tool the user is talking to, other = the other one (Codex from Claude Code, Claude Code from Codex). Override entries on one machine in .agents/agents.local.json (git-ignored, in the main checkout). Run by .agents/run-agent.sh.",
+  "$comment": "Who runs each role of /spec and /build, with which model and effort. who: same = the tool the user is talking to, other = the other one (Codex from Claude Code, Claude Code from Codex). Override entries on one machine in .agents/agents.local.json (git-ignored, in the main checkout). Read by packages/workflow.",
   "roles": {
     "plan": {
       "who": "same",

@@ -24,8 +24,8 @@ the spec asks for.
 
 A change is done only when `pnpm verify` passes. Nobody gets to green by skipping, deleting or loosening a check,
 including ignore files, lint rules and test configuration; if a check is wrong, say so and explain why. What checks or
-steers the agents (`tools/verify.sh`, `.github/`, `.agents/`, `.claude/`, `.codex/`, `.specify/`, `AGENTS.md`, shared
-lint or TypeScript settings) changes only when the spec asks for it or a human approves. Rationale: agents can't be
+steers the agents (`tools/verify.sh`, `.github/`, `packages/workflow/`, `.agents/`, `.claude/`, `.codex/`, `.specify/`,
+`AGENTS.md`, shared lint or TypeScript settings) changes only when the spec asks for it or a human approves. Rationale: agents can't be
 trusted to judge their own work, so the checks must not move.
 
 ### IV. Safe in Public

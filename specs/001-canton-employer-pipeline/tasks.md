@@ -18,8 +18,8 @@
 
 **Purpose**: The project exists, and tests can run locally and in CI
 
-- [ ] T001 (tests role) Generate the project with the two Nx generators in plan.md "Generating the project", delete the sample code, and set up `package.json`, `tsconfig.lib.json`, `tsconfig.spec.json`, `vitest.config.mts` and `playwright.config.ts` as described there
-- [ ] T002 (tests role) Add the dependencies `pg`, `cheerio`, `robots-parser` and `ipaddr.js` and the development dependency `@types/pg` to `package.json`, and update the lockfile
+- [x] T001 (tests role) Generate the project with the two Nx generators in plan.md "Generating the project", delete the sample code, and set up `package.json`, `tsconfig.lib.json`, `tsconfig.spec.json`, `vitest.config.mts` and `playwright.config.ts` as described there
+- [x] T002 (tests role) Add the dependencies `pg`, `cheerio`, `robots-parser` and `ipaddr.js` and the development dependency `@types/pg` to `package.json`, and update the lockfile
 - [x] T003 (coordinator) Add the Postgres 18 service and the `PG*` variables to `.github/workflows/ci.yml` exactly as in plan.md "Needs a human look"
 
 ---
@@ -32,15 +32,15 @@
 
 ### Test support and tests
 
-- [ ] T004 (tests role) Export every function, class, type and constant in contracts/library.md from `src/index.ts`, with stubs that throw `not implemented`, and add `src/bin.ts`
-- [ ] T005 [P] (tests role) Write `fakeRegister` and `fakeWebsiteDirectory` in `src/testing/fake-register.ts`
-- [ ] T006 [P] (tests role) Write `fakeWeb`, which records requests and throws on unknown hosts, in `src/testing/fake-web.ts`
-- [ ] T007 [P] (tests role) Write the helper that creates and drops a database per test file in `src/testing/test-database.ts`
-- [ ] T008 (tests role) Write the e2e launcher and its scenario files in `e2e/support/launch.ts` and `e2e/support/scenarios/`
-- [ ] T009 [P] (tests role) Test `parseCanton` and `CANTONS`, and the unknown canton and usage errors (edge case, exit code 2, no request made, no database created) and `--help`, in `src/acceptance/edge-cases.spec.ts` and `e2e/cli.spec.ts`
-- [ ] T010 [P] (tests role) Test `isPublicAddress` in `src/web/address-policy.spec.ts`, and `createNodeNetwork` against a server on 127.0.0.1 in `src/web/node-network.spec.ts`
-- [ ] T011 (tests role) Test politeness (FR-010) through `main`: User-Agent, robots.txt rules, one request per second per host across companies, at most 10 pages per company, a page timeout that covers a whole redirect chain, robots.txt answering 401, 403, 404, 429 and 503 or refusing connections, and the values of `DEFAULT_LIMITS`, in `src/acceptance/requirements.spec.ts`
-- [ ] T012 (tests role) Test that a private or local address is never contacted, directly or through a redirect (edge case), in `src/acceptance/edge-cases.spec.ts`
+- [x] T004 (tests role) Export every function, class, type and constant in contracts/library.md from `src/index.ts`, with stubs that throw `not implemented`, and add `src/bin.ts`
+- [x] T005 [P] (tests role) Write `fakeRegister` and `fakeWebsiteDirectory` in `src/testing/fake-register.ts`
+- [x] T006 [P] (tests role) Write `fakeWeb`, which records requests and throws on unknown hosts, in `src/testing/fake-web.ts`
+- [x] T007 [P] (tests role) Write the helper that creates and drops a database per test file in `src/testing/test-database.ts`
+- [x] T008 (tests role) Write the e2e launcher and its scenario files in `e2e/support/launch.ts` and `e2e/support/scenarios/`
+- [x] T009 [P] (tests role) Test `parseCanton` and `CANTONS`, and the unknown canton and usage errors (edge case, exit code 2, no request made, no database created) and `--help`, in `src/acceptance/edge-cases.spec.ts` and `e2e/cli.spec.ts`
+- [x] T010 [P] (tests role) Test `isPublicAddress` in `src/web/address-policy.spec.ts`, and `createNodeNetwork` against a server on 127.0.0.1 in `src/web/node-network.spec.ts`
+- [x] T011 (tests role) Test politeness (FR-010) through `main`: User-Agent, robots.txt rules, one request per second per host across companies, at most 10 pages per company, a page timeout that covers a whole redirect chain, robots.txt answering 401, 403, 404, 429 and 503 or refusing connections, and the values of `DEFAULT_LIMITS`, in `src/acceptance/requirements.spec.ts`
+- [x] T012 (tests role) Test that a private or local address is never contacted, directly or through a redirect (edge case), in `src/acceptance/edge-cases.spec.ts`
 
 ### Implementation
 
@@ -64,12 +64,12 @@
 
 ### Tests for User Story 1
 
-- [ ] T020 [P] [US1] (tests role) Test US1/AC1 to US1/AC7 in `src/acceptance/us1-websites.spec.ts`, with one case per page for AC2 and per spelling for AC7
-- [ ] T021 [P] [US1] (tests role) Test `createLindasRegister` (paging, grouping, canton fallback, count check, errors) in `src/register/lindas.spec.ts` and `createWikidataDirectory` in `src/wikidata/wikidata.spec.ts`, with prepared responses about made-up companies that use the variable names in research.md "Query results"; and `httpSparqlTransport` (POST, headers, timeout, retries, cancellation, HTTP errors) in `src/sparql.spec.ts` against a server on 127.0.0.1
-- [ ] T022 [P] [US1] (tests role) Test `guessCandidates` (the four examples in research.md "Guessing websites from the legal name", each word for "&", both umlaut spellings, names without their place or last word, order, duplicates and the limit of 30), `candidatesFor` and `isInLiquidation` in `src/website/candidates.spec.ts` and `src/register/liquidation.spec.ts`
-- [ ] T023 [US1] (tests role) Test the edge cases register unreachable or incomplete, Wikidata unreachable, website timeout or error, not allowed, needs a browser, parked domain, directory or social network, and a website shared by a group in `src/acceptance/edge-cases.spec.ts`
-- [ ] T024 [US1] (tests role) Test the progress lines (FR-015) and that no page content, e-mail address or person's name from a website reaches any database column, including from addresses with a login or an email address in them (FR-014), in `src/acceptance/requirements.spec.ts`
-- [ ] T025 [US1] (tests role) Test `run` as a child process, with its progress output, and stopped by an unreachable register, an incomplete register list and unreachable Wikidata (exit code 1), in `e2e/cli.spec.ts`
+- [x] T020 [P] [US1] (tests role) Test US1/AC1 to US1/AC7 in `src/acceptance/us1-websites.spec.ts`, with one case per page for AC2 and per spelling for AC7
+- [x] T021 [P] [US1] (tests role) Test `createLindasRegister` (paging, grouping, canton fallback, count check, errors) in `src/register/lindas.spec.ts` and `createWikidataDirectory` in `src/wikidata/wikidata.spec.ts`, with prepared responses about made-up companies that use the variable names in research.md "Query results"; and `httpSparqlTransport` (POST, headers, timeout, retries, cancellation, HTTP errors) in `src/sparql.spec.ts` against a server on 127.0.0.1
+- [x] T022 [P] [US1] (tests role) Test `guessCandidates` (the four examples in research.md "Guessing websites from the legal name", each word for "&", both umlaut spellings, names without their place or last word, order, duplicates and the limit of 30), `candidatesFor` and `isInLiquidation` in `src/website/candidates.spec.ts` and `src/register/liquidation.spec.ts`
+- [x] T023 [US1] (tests role) Test the edge cases register unreachable or incomplete, Wikidata unreachable, website timeout or error, not allowed, needs a browser, parked domain, directory or social network, and a website shared by a group in `src/acceptance/edge-cases.spec.ts`
+- [x] T024 [US1] (tests role) Test the progress lines (FR-015) and that no page content, e-mail address or person's name from a website reaches any database column, including from addresses with a login or an email address in them (FR-014), in `src/acceptance/requirements.spec.ts`
+- [x] T025 [US1] (tests role) Test `run` as a child process, with its progress output, and stopped by an unreachable register, an incomplete register list and unreachable Wikidata (exit code 1), in `e2e/cli.spec.ts`
 
 ### Implementation for User Story 1
 
@@ -97,9 +97,9 @@
 
 ### Tests for User Story 2
 
-- [ ] T037 [P] [US2] (tests role) Test US2/AC1 to US2/AC7 in `src/acceptance/us2-careers.spec.ts`, with one case per language for AC1 and per kind for AC3, and a website with several career links for the ranking
-- [ ] T038 [P] [US2] (tests role) Test `detectPlatform` for all 10 platforms, and a page with none, in `src/careers/platforms.spec.ts`
-- [ ] T039 [US2] (tests role) Test a career link that robots.txt forbids, a career page that needs a browser and one that times out in `src/acceptance/edge-cases.spec.ts`
+- [x] T037 [P] [US2] (tests role) Test US2/AC1 to US2/AC7 in `src/acceptance/us2-careers.spec.ts`, with one case per language for AC1 and per kind for AC3, and a website with several career links for the ranking
+- [x] T038 [P] [US2] (tests role) Test `detectPlatform` for all 10 platforms, and a page with none, in `src/careers/platforms.spec.ts`
+- [x] T039 [US2] (tests role) Test a career link that robots.txt forbids, a career page that needs a browser and one that times out in `src/acceptance/edge-cases.spec.ts`
 
 ### Implementation for User Story 2
 
@@ -120,8 +120,8 @@
 
 ### Tests for User Story 3
 
-- [ ] T044 [P] [US3] (tests role) Test US3/AC1 with `readSummary` and `formatSummary` in `src/acceptance/us3-results.spec.ts`: every count and share, companies in liquidation left out of every other count even with earlier results, failures by reason, the source (FR-013), and a canton that was never run
-- [ ] T045 [US3] (tests role) Test the `summary` output and its exit codes as a child process in `e2e/cli.spec.ts`
+- [x] T044 [P] [US3] (tests role) Test US3/AC1 with `readSummary` and `formatSummary` in `src/acceptance/us3-results.spec.ts`: every count and share, companies in liquidation left out of every other count even with earlier results, failures by reason, the source (FR-013), and a canton that was never run
+- [x] T045 [US3] (tests role) Test the `summary` output and its exit codes as a child process in `e2e/cli.spec.ts`
 
 ### Implementation for User Story 3
 
@@ -140,9 +140,9 @@
 
 ### Tests for User Story 4
 
-- [ ] T048 [P] [US4] (tests role) Test US4/AC1 to US4/AC5 in `src/acceptance/us4-resume.spec.ts`, including that a failed career check is retried without verifying the website again, and that a run interrupted during a career search keeps the website result
-- [ ] T049 [US4] (tests role) Test that a second run of the same canton is refused, and that a run left behind by a dead process is marked `interrupted`, in `src/acceptance/us4-resume.spec.ts`
-- [ ] T050 [US4] (tests role) Test Ctrl-C (exit code 130) followed by a resumed run, `--recheck`, and a refused second run of the same canton (exit code 1), as child processes in `e2e/cli.spec.ts`
+- [x] T048 [P] [US4] (tests role) Test US4/AC1 to US4/AC5 in `src/acceptance/us4-resume.spec.ts`, including that a failed career check is retried without verifying the website again, and that a run interrupted during a career search keeps the website result
+- [x] T049 [US4] (tests role) Test that a second run of the same canton is refused, and that a run left behind by a dead process is marked `interrupted`, in `src/acceptance/us4-resume.spec.ts`
+- [x] T050 [US4] (tests role) Test Ctrl-C (exit code 130) followed by a resumed run, `--recheck`, and a refused second run of the same canton (exit code 1), as child processes in `e2e/cli.spec.ts`
 
 ### Implementation for User Story 4
 

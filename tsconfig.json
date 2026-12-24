@@ -5,6 +5,9 @@
   "references": [
     {
       "path": "./packages/workflow"
+    },
+    {
+      "path": "./packages/employer-directory"
     }
   ],
   "compilerOptions": {}

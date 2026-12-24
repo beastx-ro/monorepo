@@ -29,7 +29,11 @@ export async function checkCompany(
 ): Promise<CompanyCheck> {
   const session = crawler.session(signal);
   const { limits } = crawler;
-  const { check: website, pages } = await verifyWebsite(
+  const {
+    check: website,
+    pages,
+    failure,
+  } = await verifyWebsite(
     company,
     candidates,
     session,
@@ -38,7 +42,7 @@ export async function checkCompany(
   await onWebsite?.(website);
   const career =
     website.outcome === 'verified' || website.outcome === 'group'
-      ? await findCareerPage(session, pages, limits.maxPagesPerCompany)
+      ? await findCareerPage(session, pages, limits.maxPagesPerCompany, failure)
       : null;
   return { website, career, pagesVisited: session.visited };
 }

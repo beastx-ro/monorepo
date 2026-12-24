@@ -27,12 +27,17 @@ export async function findCareerPage(
   session: CrawlSession,
   pages: readonly SitePage[],
   budget: number,
+  /** A temporary failure while reading the website's other pages: without a career link it makes the check fail. */
+  failure: FailureReason | null = null,
 ): Promise<CareerCheck> {
   const links: SourceLink[] = pages.flatMap((entry, page) =>
     entry.page.links.map((link, order) => ({ ...link, page, order })),
   );
   const link = bestCareerLink(links);
-  if (!link) return { outcome: 'not-found', reason: 'no-career-link' };
+  if (!link)
+    return failure
+      ? { outcome: 'failed', reason: failure }
+      : { outcome: 'not-found', reason: 'no-career-link' };
   const recognised = (address: string, html = '') =>
     detectPlatform({ address, html });
   try {
@@ -92,6 +97,7 @@ export async function checkCareerPageWith(
       session,
       [{ url: home.url, page: home.page }, ...secondary.pages],
       budget,
+      secondary.failure,
     );
   } catch (error) {
     if (!(error instanceof CrawlStop)) throw error;

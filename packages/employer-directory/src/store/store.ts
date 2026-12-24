@@ -106,19 +106,79 @@ export async function openStore(database: string): Promise<Store> {
   return store;
 }
 
-/** A connection of its own that holds a session-level advisory lock for the canton while it is open. */
+const LOCK_KEEPALIVE_MS = 15_000;
+
+/** A held advisory lock for a canton. `lost` is set, and `signal` aborted, when its connection ends. */
+export interface CantonLock {
+  /** Aborted as soon as the lock is lost. */
+  readonly signal: AbortSignal;
+  /** Why the lock was lost, or null while it is held. */
+  readonly lost: string | null;
+  release(): Promise<void>;
+}
+
+/**
+ * A connection of its own that holds a session-level advisory lock for the canton while it is open. The connection
+ * is kept busy so that the server's idle session timeout doesn't close it, and its loss is reported through the lock.
+ */
 export async function lockCanton(
   store: Store,
   canton: string,
-): Promise<pg.Client | null> {
-  const client = new pg.Client({ database: databaseOf(store) });
-  client.on('error', () => undefined);
-  await client.connect();
-  const { rows } = await client.query<{ locked: boolean }>(
-    'SELECT pg_try_advisory_lock(hashtext($1), hashtext($2)) AS locked',
-    ['employer-directory', canton],
+): Promise<CantonLock | null> {
+  const client = new pg.Client({
+    database: databaseOf(store),
+    keepAlive: true,
+  });
+  const controller = new AbortController();
+  let lost: string | null = null;
+  let releasing = false;
+  const timers: NodeJS.Timeout[] = [];
+  const lose = (reason: string) => {
+    if (releasing || lost !== null) return;
+    lost = reason;
+    timers.forEach(clearInterval);
+    controller.abort();
+  };
+  client.on('error', (error) =>
+    lose(`the lock of this canton was lost: ${error.message}`),
   );
-  if (rows[0]?.locked) return client;
-  await client.end();
-  return null;
+  client.on('end', () => lose('the lock of this canton was lost'));
+  await client.connect();
+  try {
+    // An idle session timeout would close the connection and release the lock; a user may switch it off for itself.
+    await client.query('SET idle_session_timeout = 0').catch(() => undefined);
+    const { rows } = await client.query<{ locked: boolean }>(
+      'SELECT pg_try_advisory_lock(hashtext($1), hashtext($2)) AS locked',
+      ['employer-directory', canton],
+    );
+    if (!rows[0]?.locked) {
+      releasing = true;
+      await client.end();
+      return null;
+    }
+  } catch (error) {
+    releasing = true;
+    await client.end().catch(() => undefined);
+    throw error;
+  }
+  const timer = setInterval(() => {
+    client
+      .query('SELECT 1')
+      .catch((error: Error) =>
+        lose(`the lock of this canton was lost: ${error.message}`),
+      );
+  }, LOCK_KEEPALIVE_MS);
+  timer.unref();
+  timers.push(timer);
+  return {
+    signal: controller.signal,
+    get lost() {
+      return lost;
+    },
+    async release() {
+      releasing = true;
+      clearInterval(timer);
+      await client.end().catch(() => undefined);
+    },
+  };
 }

@@ -47,6 +47,8 @@ export interface VerifiedWebsite {
   check: WebsiteCheck;
   /** The pages that were read on the chosen website: home page, legal notice and contact page. */
   pages: SitePage[];
+  /** A temporary failure while reading the legal notice or contact page of the chosen website, if any. */
+  failure: FailureReason | null;
 }
 
 interface Inspection {
@@ -54,6 +56,7 @@ interface Inspection {
   /** Why a candidate was left out, when `check` is null. */
   dropped?: string;
   pages: SitePage[];
+  failure?: FailureReason | null;
 }
 
 const PRIORITY: Record<WebsiteOutcome, number> = {
@@ -164,14 +167,16 @@ async function inspect(
     const secondary = await readSecondaryPages(session, home, budget);
     const pages = [{ url: home.url, page: home.page }, ...secondary.pages];
     const check = judge(company, candidate, home.url, pages);
-    if (check.outcome === 'unverified' || check.outcome === 'group') {
-      if (secondary.failure)
-        return {
-          check: { outcome: 'failed', reason: secondary.failure },
-          pages: [],
-        };
-    }
-    return { check, pages };
+    // A page that couldn't be read may show another company's UID: only a match on the company's own UID is certain.
+    const certain =
+      (check.outcome === 'verified' || check.outcome === 'group') &&
+      check.evidenceRule === 'uid';
+    if (secondary.failure && !certain)
+      return {
+        check: { outcome: 'failed', reason: secondary.failure },
+        pages: [],
+      };
+    return { check, pages, failure: secondary.failure };
   } catch (error) {
     if (!(error instanceof CrawlStop)) throw error;
     const { stop } = error;
@@ -222,7 +227,12 @@ export async function verifyWebsite(
       best = result;
     if (result.check.outcome === 'verified') break;
   }
-  if (best?.check) return { check: best.check, pages: best.pages };
+  if (best?.check)
+    return {
+      check: best.check,
+      pages: best.pages,
+      failure: best.failure ?? null,
+    };
   return {
     check: {
       outcome: 'not-found',
@@ -231,5 +241,6 @@ export async function verifyWebsite(
       reason: candidates.length ? (dropped ?? 'unreachable') : 'no-candidates',
     },
     pages: [],
+    failure: null,
   };
 }

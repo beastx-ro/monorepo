@@ -19,6 +19,9 @@ export interface ParsedPage {
 const BLOCKS =
   'p,div,br,li,td,th,tr,h1,h2,h3,h4,h5,h6,section,article,header,footer,nav,address,ul,ol,table,a,label,button,dt,dd,main,aside,form';
 
+const HIDDEN_STYLE =
+  /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?:;|$)/i;
+
 function charsetOf(label: string | undefined): string | null {
   const match = label?.match(/charset\s*=\s*["']?([\w:.-]+)/i);
   return match ? match[1] : null;
@@ -59,6 +62,7 @@ function resolve(value: string | undefined, base: string): string | null {
 
 export function parseHtml(html: string, pageAddress: string): ParsedPage {
   const $ = cheerio.load(html);
+  $('template').remove();
   let base = pageAddress;
   const baseHref = $('base[href]').first().attr('href');
   if (baseHref) base = resolve(baseHref, pageAddress) ?? pageAddress;
@@ -78,7 +82,11 @@ export function parseHtml(html: string, pageAddress: string): ParsedPage {
   const scripts = sources('script[src]');
   const hasScript = $('script').length > 0;
 
-  $('script,style,template,noscript').remove();
+  $('script,style,template,noscript,title').remove();
+  $('[hidden]').remove();
+  $('[style]')
+    .filter((_, element) => HIDDEN_STYLE.test($(element).attr('style') ?? ''))
+    .remove();
   $(BLOCKS).before(' ').after(' ');
   const text = $.root().text().replace(/\s+/g, ' ').trim();
   return { text, links, iframes, scripts, hasScript };

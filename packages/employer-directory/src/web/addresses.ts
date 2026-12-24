@@ -1,8 +1,11 @@
 const EMAIL = /[^\s@/?#&=]+@[^\s@/?#&=]+\.[^\s@/?#&=]+/;
 
+const LOGIN_PARAMETER = /^(?:user|username|login|pass|passwd|password|pwd)$/i;
+
+/** `+` stands for a space in a query only, not in a path or fragment. */
 function decoded(value: string): string {
   try {
-    return decodeURIComponent(value.replace(/\+/g, ' '));
+    return decodeURIComponent(value);
   } catch {
     return value;
   }
@@ -10,7 +13,7 @@ function decoded(value: string): string {
 
 /**
  * The address as it may be stored and requested: without user name and password, without query parameters that hold
- * an email address, and cut before a path segment or fragment that holds one.
+ * an email address or a login, and cut before a path segment or fragment that holds one.
  */
 export function cleanAddress(address: string): string {
   const url = new URL(address);
@@ -20,7 +23,8 @@ export function cleanAddress(address: string): string {
   const bad = segments.findIndex((segment) => EMAIL.test(decoded(segment)));
   if (bad >= 0) url.pathname = segments.slice(0, bad).join('/') + '/';
   const kept = [...url.searchParams].filter(
-    ([name, value]) => !EMAIL.test(name) && !EMAIL.test(value),
+    ([name, value]) =>
+      !LOGIN_PARAMETER.test(name) && !EMAIL.test(name) && !EMAIL.test(value),
   );
   if (kept.length !== [...url.searchParams].length) {
     const params = new URLSearchParams();

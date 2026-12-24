@@ -44,8 +44,7 @@ WHERE {
     ?company schema:legalName ?legalName .
     OPTIONAL { ?company schema:identifier ?uidNode .
                ?uidNode schema:name "CompanyUID" ; schema:value ?uid . }
-    OPTIONAL { ?company schema:additionalType ?legalForm .
-               ?legalForm schema:name ?legalFormName ; schema:identifier ?legalFormCode . }
+    OPTIONAL { ?company schema:additionalType ?legalForm . }
     OPTIONAL { ?company schema:address ?address .
                OPTIONAL { ?address schema:streetAddress ?street . }
                OPTIONAL { ?address schema:postalCode ?postcode . }
@@ -53,6 +52,7 @@ WHERE {
     OPTIONAL { ?company schema:description ?purpose . }
   }
   ${membership(canton)}
+  OPTIONAL { ?legalForm schema:name ?legalFormName ; schema:identifier ?legalFormCode . }
   OPTIONAL { ?municipality schema:identifier ?municipalityId . }
   OPTIONAL { ?municipality schema:name ?municipalityName . }
 }
@@ -149,20 +149,29 @@ export function createLindasRegister(
 
       return [...companies].map(([registerId, fields]): RegisterCompany => {
         const text = (field: Field) => fields[field]?.value ?? null;
+        const required = (field: Field) => {
+          const value = text(field);
+          if (!value)
+            throw new RegisterError(
+              'incomplete',
+              `the register has no ${field} for company ${registerId}`,
+            );
+          return value;
+        };
         const uid = text('uid')
           ?.replace(/[^A-Za-z0-9]/g, '')
           .toUpperCase();
         return {
           registerId,
           uid: uid || null,
-          legalName: text('legalName') ?? '',
-          legalFormCode: text('legalFormCode') ?? '',
-          legalFormName: text('legalFormName') ?? '',
+          legalName: required('legalName'),
+          legalFormCode: required('legalFormCode'),
+          legalFormName: required('legalFormName'),
           street: text('street'),
           postcode: text('postcode'),
           locality: text('locality'),
-          municipalityId: text('municipalityId') ?? '',
-          municipalityName: text('municipalityName') ?? '',
+          municipalityId: required('municipalityId'),
+          municipalityName: required('municipalityName'),
           canton,
           purpose: text('purpose'),
         };

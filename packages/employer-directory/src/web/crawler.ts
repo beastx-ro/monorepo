@@ -126,22 +126,31 @@ export function createCrawler(options: {
       if (!resolved.every(isPublicAddress))
         throw new CrawlStop({ type: 'dropped', reason: 'private-address' });
 
-      await limiter.acquire(siteKey(url.hostname), intervalMs, signal);
+      const finished = await limiter.acquire(
+        siteKey(url.hostname),
+        intervalMs,
+        signal,
+      );
       if (redirects === 0) onFirstRequest?.();
       const target = url;
-      const response = await timed((hop) =>
-        network.get({
-          url: target,
-          address: resolved[0],
-          headers: {
-            'user-agent': userAgent,
-            accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
-            'accept-language': 'de-CH,de;q=0.9,fr;q=0.8,it;q=0.7,en;q=0.6',
-          },
-          signal: hop,
-          maxBytes: limits.maxBodyBytes,
-        }),
-      );
+      let response: NetworkResponse;
+      try {
+        response = await timed((hop) =>
+          network.get({
+            url: target,
+            address: resolved[0],
+            headers: {
+              'user-agent': userAgent,
+              accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+              'accept-language': 'de-CH,de;q=0.9,fr;q=0.8,it;q=0.7,en;q=0.6',
+            },
+            signal: hop,
+            maxBytes: limits.maxBodyBytes,
+          }),
+        );
+      } finally {
+        finished();
+      }
 
       const location = response.headers['location'];
       if (!REDIRECTS.has(response.status) || !location)

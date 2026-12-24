@@ -146,7 +146,11 @@ async function inspect(
     const home = await session.page(candidate.address, budget);
     if (isParkedPage(home.page.text))
       return { check: null, dropped: 'excluded-site', pages: [] };
-    if (needsBrowser(home.page))
+    if (needsBrowser(home.page)) {
+      const homeOnly = [{ url: home.url, page: home.page }];
+      const decided = judge(company, candidate, home.url, homeOnly);
+      if (decided.outcome !== 'unverified')
+        return { check: decided, pages: homeOnly };
       return {
         check: {
           outcome: 'needs-browser',
@@ -156,6 +160,7 @@ async function inspect(
         },
         pages: [],
       };
+    }
     const secondary = await readSecondaryPages(session, home, budget);
     const pages = [{ url: home.url, page: home.page }, ...secondary.pages];
     const check = judge(company, candidate, home.url, pages);

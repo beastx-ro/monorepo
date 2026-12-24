@@ -7,6 +7,13 @@
 - Don't guess CLI flags: check `--help` first.
 - Postgres runs in the dev container, and the `PG*` environment variables point to it. It is shared by all worktrees, so
   use a separate database per app and worktree, and drop the ones you no longer need.
+- In a worktree, start Nx commands (including `pnpm verify`) with `unset NX_WORKSPACE_ROOT_PATH &&`. The dev container's
+  shells set it to the main checkout, and Nx then acts on that instead.
+- Features are specified in `specs/<NNN>-<name>/` with Spec Kit (`/spec`, then `/build`) before they are built. The
+  principles their specs, plans and code are checked against are in `.specify/memory/constitution.md`.
+- `/spec` and `/build` run their roles (plan, analyze, tests, implement, converge, review) with
+  `packages/workflow/src/run-role.ts`. Which agent, model and effort runs each role is set in
+  `.agents/agents.json`, and on one machine in the git-ignored `.agents/agents.local.json`.
 
 ## Definition of done
 

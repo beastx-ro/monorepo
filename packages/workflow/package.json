@@ -1,0 +1,19 @@
+{
+  "name": "@beastx/workflow",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "workflow",
+    "targets": {
+      "test": {
+        "inputs": [
+          "default",
+          "^production",
+          "{workspaceRoot}/.agents/agents.json",
+          "{workspaceRoot}/.agents/roles/**/*"
+        ]
+      }
+    }
+  }
+}

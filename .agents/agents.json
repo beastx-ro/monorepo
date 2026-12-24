@@ -1,0 +1,41 @@
+{
+  "$comment": "Who runs each role of /spec and /build, with which model and effort. who: same = the tool the user is talking to, other = the other one (Codex from Claude Code, Claude Code from Codex). Override entries on one machine in .agents/agents.local.json (git-ignored, in the main checkout). Read by packages/workflow.",
+  "roles": {
+    "plan": {
+      "who": "same",
+      "timeout_minutes": 30,
+      "claude": { "model": "opus", "effort": "high" },
+      "codex": { "model": "gpt-6.3-astra", "effort": "high" }
+    },
+    "analyze": {
+      "who": "other",
+      "timeout_minutes": 30,
+      "claude": { "model": "opus", "effort": "high" },
+      "codex": { "model": "gpt-6.3-astra", "effort": "high" }
+    },
+    "tests": {
+      "who": "other",
+      "timeout_minutes": 45,
+      "claude": { "model": "sonnet", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "medium" }
+    },
+    "implement": {
+      "who": "same",
+      "timeout_minutes": 120,
+      "claude": { "model": "sonnet", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "medium" }
+    },
+    "converge": {
+      "who": "same",
+      "timeout_minutes": 30,
+      "claude": { "model": "sonnet", "effort": "medium" },
+      "codex": { "model": "gpt-6.2-sol", "effort": "medium" }
+    },
+    "review": {
+      "who": "other",
+      "timeout_minutes": 45,
+      "claude": { "model": "opus", "effort": "high" },
+      "codex": { "model": "gpt-6.3-astra", "effort": "high" }
+    }
+  }
+}

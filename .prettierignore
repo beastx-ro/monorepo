@@ -5,3 +5,10 @@
 /.nx/workspace-data
 .nx/self-healing
 /pnpm-lock.yaml
+
+# Installed and upgraded by Spec Kit (`specify integration upgrade`), which records a hash of each file and refuses to
+# replace files that were changed, so they keep upstream formatting. The constitution is ours and is formatted.
+/.specify/*
+!/.specify/memory/
+/.specify/memory/.constitution-template.json
+/.agents/skills/speckit-*/

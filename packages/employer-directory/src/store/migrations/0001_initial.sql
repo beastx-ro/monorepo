@@ -36,7 +36,13 @@ CREATE TABLE website_results (
   candidate_source text CHECK (candidate_source IN ('wikidata', 'guess')),
   evidence_page text,
   evidence_rule text CHECK (
-    evidence_rule IN ('uid', 'name-and-postcode', 'name-and-postcode-other-uid')
+    evidence_rule IN (
+      'uid',
+      'name-and-postcode',
+      'name-and-postcode-other-uid',
+      'name-and-street',
+      'name-and-street-other-uid'
+    )
   ),
   reason text,
   checked_at timestamptz NOT NULL,

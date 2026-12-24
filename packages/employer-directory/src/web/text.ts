@@ -14,6 +14,36 @@ export function containsPhrase(text: string, phrase: string): boolean {
   return phrase !== '' && ` ${text} `.includes(` ${phrase} `);
 }
 
+/** Normalised text in which `str.`, `strasse` and `straße` are the same, also at the end of a word. */
+export function normaliseStreets(text: string): string {
+  return normalise(text.replaceAll('ß', 'ss').replaceAll('ẞ', 'SS')).replace(
+    /str(?= |$)/g,
+    'strasse',
+  );
+}
+
+const LEGAL_FORMS = new Set([
+  'ag',
+  'sa',
+  'gmbh',
+  'sarl',
+  'sagl',
+  'klg',
+  'kmg',
+  'snc',
+  'ltd',
+  'limited',
+  'llc',
+]);
+
+/** The normalised name without a legal form at its end, or null when there is none or nothing else remains. */
+export function withoutLegalForm(name: string): string | null {
+  const words = name.split(' ');
+  if (words.length < 2 || !LEGAL_FORMS.has(words[words.length - 1]))
+    return null;
+  return words.slice(0, -1).join(' ');
+}
+
 const UID_PATTERN = /\bCHE[\s.-]?(\d{3})[\s.-]?(\d{3})[\s.-]?(\d{3})\b/gi;
 
 /** Every Swiss UID in the text, written 'CHE123456789'. */

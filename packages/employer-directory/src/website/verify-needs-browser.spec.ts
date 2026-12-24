@@ -7,6 +7,7 @@ const company = {
   registerId: '1',
   uid: 'CHE123456789',
   legalName: 'Quarzwerk AG',
+  street: 'Musterweg 7',
   postcode: '8200',
 };
 const address = 'https://quarzwerk.example/';

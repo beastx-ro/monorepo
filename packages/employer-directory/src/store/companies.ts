@@ -109,6 +109,7 @@ async function importWith(
       due =
         !liquidation &&
         (before.legal_name !== company.legalName ||
+          before.street !== company.street ||
           before.postcode !== company.postcode ||
           before.in_liquidation ||
           !before.registered);
@@ -179,6 +180,7 @@ export interface DueCompany {
   registerId: string;
   uid: string | null;
   legalName: string;
+  street: string | null;
   postcode: string | null;
   locality: string | null;
   municipalityName: string;
@@ -192,7 +194,7 @@ export async function dueCompanies(
   canton: CantonCode,
 ): Promise<DueCompany[]> {
   const { rows } = await poolOf(store).query(
-    `SELECT register_id, uid, legal_name, postcode, locality, municipality_name, website_due, career_due
+    `SELECT register_id, uid, legal_name, street, postcode, locality, municipality_name, website_due, career_due
        FROM companies
       WHERE canton = $1 AND registered AND NOT in_liquidation AND (website_due OR career_due)
       ORDER BY length(register_id), register_id`,
@@ -202,6 +204,7 @@ export async function dueCompanies(
     registerId: row.register_id,
     uid: row.uid,
     legalName: row.legal_name,
+    street: row.street,
     postcode: row.postcode,
     locality: row.locality,
     municipalityName: row.municipality_name,

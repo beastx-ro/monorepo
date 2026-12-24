@@ -64,7 +64,15 @@ export function httpSparqlTransport(
           throw new TransientError(message);
         throw new Error(message);
       }
-      return (await response.json()) as SparqlResults;
+      try {
+        return (await response.json()) as SparqlResults;
+      } catch (error) {
+        // An answer cut off in the middle: invalid JSON or a body that ended early.
+        if (signal?.aborted || timeout.aborted) throw error;
+        throw new TransientError(
+          `SPARQL answer was cut off: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     } catch (error) {
       if (signal?.aborted) throw abortError();
       if (timeout.aborted)

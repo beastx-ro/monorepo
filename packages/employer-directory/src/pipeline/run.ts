@@ -71,6 +71,7 @@ async function checkOne(
         registerId: company.registerId,
         uid: company.uid,
         legalName: company.legalName,
+        street: company.street,
         postcode: company.postcode,
       },
       candidates,

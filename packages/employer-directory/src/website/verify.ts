@@ -2,7 +2,13 @@ import { cleanAddress } from '../web/addresses.ts';
 import { CrawlStop } from '../web/crawl-stop.ts';
 import type { FailureReason } from '../web/crawl-stop.ts';
 import type { CrawlSession } from '../web/crawler.ts';
-import { containsPhrase, findUids, normalise } from '../web/text.ts';
+import {
+  containsPhrase,
+  findUids,
+  normalise,
+  normaliseStreets,
+  withoutLegalForm,
+} from '../web/text.ts';
 import type { Candidate, CandidateSource } from './candidates.ts';
 import { isParkedPage } from './excluded-sites.ts';
 import { needsBrowser, readSecondaryPages } from './site-pages.ts';
@@ -93,8 +99,15 @@ function judge(
   const name = nameOf(company.legalName);
   const postcode = company.postcode ? normalise(company.postcode) : '';
   const own = company.uid?.toUpperCase() ?? null;
+  const shortName = withoutLegalForm(name);
+  const street = company.street ? normaliseStreets(company.street) : '';
+  // A street counts only with its house number.
+  const streetWithNumber = /\d/.test(street) ? street : '';
   const facts = pages.map((entry) => {
     const text = normalise(entry.page.text);
+    const streets = normaliseStreets(entry.page.text);
+    const hasStreet =
+      streetWithNumber !== '' && containsPhrase(streets, streetWithNumber);
     return {
       url: entry.url,
       uids: findUids(entry.page.text),
@@ -102,6 +115,13 @@ function judge(
         postcode !== '' &&
         containsPhrase(text, name) &&
         containsPhrase(text, postcode),
+      togetherByStreet:
+        hasStreet &&
+        (containsPhrase(text, name) ||
+          (shortName !== null &&
+            postcode !== '' &&
+            containsPhrase(text, shortName) &&
+            containsPhrase(text, postcode))),
     };
   });
 
@@ -114,9 +134,9 @@ function judge(
       evidencePage: withUid.url,
       evidenceRule: 'uid',
     };
+  const anyUid = facts.some((fact) => fact.uids.size > 0);
   const together = facts.find((fact) => fact.together);
-  if (together) {
-    const anyUid = facts.some((fact) => fact.uids.size > 0);
+  if (together)
     return {
       outcome: anyUid ? 'group' : 'verified',
       address,
@@ -126,7 +146,15 @@ function judge(
         ? 'name-and-postcode-other-uid'
         : 'name-and-postcode',
     };
-  }
+  const byStreet = facts.find((fact) => fact.togetherByStreet);
+  if (byStreet)
+    return {
+      outcome: anyUid ? 'group' : 'verified',
+      address,
+      source: candidate.source,
+      evidencePage: byStreet.url,
+      evidenceRule: anyUid ? 'name-and-street-other-uid' : 'name-and-street',
+    };
   return {
     outcome: 'unverified',
     address,

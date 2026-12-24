@@ -1,4 +1,8 @@
-import { isContactLink, isLegalLink } from '../careers/career-links.ts';
+import {
+  findLegalLink,
+  isContactLink,
+  isLegalLink,
+} from '../careers/career-links.ts';
 import { sameSite } from '../web/addresses.ts';
 import { CrawlStop } from '../web/crawl-stop.ts';
 import type { FailureReason } from '../web/crawl-stop.ts';
@@ -50,7 +54,7 @@ export async function readSecondaryPages(
       return false;
     }
   });
-  const legal = candidates.find(isLegalLink);
+  const legal = findLegalLink(candidates);
   const contact = candidates.find(
     (link) =>
       isContactLink(link) &&

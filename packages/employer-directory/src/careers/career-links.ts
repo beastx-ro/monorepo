@@ -54,8 +54,10 @@ const LEGAL_WORDS = [
   'note legali',
   'colophon',
   'rechtliche hinweise',
-  'legal',
 ];
+
+/** Counts only when no link matches one of the other legal notice words: warranty terms can be under `/legal/` too. */
+const WEAK_LEGAL_WORDS = ['legal'];
 
 const CONTACT_WORDS = [
   'kontakt',
@@ -69,6 +71,7 @@ const TIERS = [CAREER_WORDS, JOB_LIST_WORDS, APPRENTICESHIP_WORDS].map(
   (words) => words.map(normalise),
 );
 const LEGAL = LEGAL_WORDS.map(normalise);
+const WEAK_LEGAL = WEAK_LEGAL_WORDS.map(normalise);
 const CONTACT = CONTACT_WORDS.map(normalise);
 
 function pathOf(href: string): string {
@@ -88,8 +91,24 @@ function matches(words: string[], text: string, path: string) {
 
 /** Whether a link's text or path names a legal notice page. */
 export function isLegalLink(link: { href: string; text: string }): boolean {
+  return isStrongLegalLink(link) || isWeakLegalLink(link);
+}
+
+function isStrongLegalLink(link: { href: string; text: string }): boolean {
   const found = matches(LEGAL, normalise(link.text), pathOf(link.href));
   return found.text || found.path;
+}
+
+function isWeakLegalLink(link: { href: string; text: string }): boolean {
+  const found = matches(WEAK_LEGAL, normalise(link.text), pathOf(link.href));
+  return found.text || found.path;
+}
+
+/** The first link that names a legal notice page; links with only the bare word "legal" count when no other matches. */
+export function findLegalLink<T extends { href: string; text: string }>(
+  links: T[],
+): T | undefined {
+  return links.find(isStrongLegalLink) ?? links.find(isWeakLegalLink);
 }
 
 /** Whether a link's text or path names a contact page. */

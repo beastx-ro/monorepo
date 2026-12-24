@@ -174,10 +174,10 @@ The user approved all four changes and the changed rule in FR-005.
 - [x] T059 [US4] (tests role) Test that a changed street has the website checked again (US4/AC4) in `src/acceptance/us4-resume.spec.ts`
 - [x] T060 (tests role) Test that no login details reach the database (FR-014) in `src/acceptance/requirements.spec.ts`: compound names such as `access_token` and `user_password`, parameters in the fragment, an encoded address inside a parameter, and an email address with `+` before the `@` in a query. Harmless parameters such as `keyword`, `author` and `lang` stay
 - [x] T061 (tests role) Test that an answer cut off in the middle is tried again in `src/sparql.spec.ts`, and that a page linked as "Impressum" is read rather than an earlier link that only has `/legal/` in its path in `src/acceptance/us1-websites.spec.ts`
-- [ ] T062 [US1] Implement the rules `name-and-street` and `name-and-street-other-uid` from research.md in `src/website/verify.ts`, allow them in `website_results.evidence_rule` in `src/store/migrations/0001_initial.sql` (never released, so it is changed in place), and pass on `companies.street` (depends on T058)
-- [ ] T063 [US4] Set `companies.website_due` when `companies.street` changed in `src/pipeline/import.ts` and `src/store/companies.ts` (depends on T059)
-- [ ] T064 Remove login details from addresses as research.md describes in `src/web/addresses.ts` (depends on T060)
-- [ ] T065 Try cut-off answers again in `src/sparql.ts` and prefer specific legal notice words over "legal" in `src/careers/career-links.ts` and `src/website/site-pages.ts` (depends on T061)
+- [x] T062 [US1] Implement the rules `name-and-street` and `name-and-street-other-uid` from research.md in `src/website/verify.ts`, allow them in `website_results.evidence_rule` in `src/store/migrations/0001_initial.sql` (never released, so it is changed in place), and pass on `companies.street` (depends on T058)
+- [x] T063 [US4] Set `companies.website_due` when `companies.street` changed in `src/pipeline/import.ts` and `src/store/companies.ts` (depends on T059)
+- [x] T064 Remove login details from addresses as research.md describes in `src/web/addresses.ts` (depends on T060)
+- [x] T065 Try cut-off answers again in `src/sparql.ts` and prefer specific legal notice words over "legal" in `src/careers/career-links.ts` and `src/website/site-pages.ts` (depends on T061)
 
 The real run in quickstart.md section 2 visits company websites, so the user starts it after merging. It measures SC-002 to SC-004 and is not a task here.
 

@@ -66,7 +66,7 @@
 
 - [ ] T020 [P] [US1] (tests role) Test US1/AC1 to US1/AC7 in `src/acceptance/us1-websites.spec.ts`, with one case per page for AC2 and per spelling for AC7
 - [ ] T021 [P] [US1] (tests role) Test `createLindasRegister` (paging, grouping, canton fallback, count check, errors) in `src/register/lindas.spec.ts` and `createWikidataDirectory` in `src/wikidata/wikidata.spec.ts`, with prepared responses about made-up companies that use the variable names in research.md "Query results"; and `httpSparqlTransport` (POST, headers, timeout, retries, cancellation, HTTP errors) in `src/sparql.spec.ts` against a server on 127.0.0.1
-- [ ] T022 [P] [US1] (tests role) Test `guessCandidates`, `candidatesFor` and `isInLiquidation` in `src/website/candidates.spec.ts` and `src/register/liquidation.spec.ts`
+- [ ] T022 [P] [US1] (tests role) Test `guessCandidates` (the four examples in research.md "Guessing websites from the legal name", each word for "&", both umlaut spellings, names without their place or last word, order, duplicates and the limit of 30), `candidatesFor` and `isInLiquidation` in `src/website/candidates.spec.ts` and `src/register/liquidation.spec.ts`
 - [ ] T023 [US1] (tests role) Test the edge cases register unreachable or incomplete, Wikidata unreachable, website timeout or error, not allowed, needs a browser, parked domain, directory or social network, and a website shared by a group in `src/acceptance/edge-cases.spec.ts`
 - [ ] T024 [US1] (tests role) Test the progress lines (FR-015) and that no page content, e-mail address or person's name from a website reaches any database column, including from addresses with a login or an email address in them (FR-014), in `src/acceptance/requirements.spec.ts`
 - [ ] T025 [US1] (tests role) Test `run` as a child process, with its progress output, and stopped by an unreachable register, an incomplete register list and unreachable Wikidata (exit code 1), in `e2e/cli.spec.ts`
@@ -76,7 +76,7 @@
 - [ ] T026 [P] [US1] Implement `httpSparqlTransport` in `src/sparql.ts`
 - [ ] T027 [US1] Implement `createLindasRegister` and `isInLiquidation` in `src/register/lindas.ts` (depends on T026)
 - [ ] T028 [US1] Implement `createWikidataDirectory` in `src/wikidata/wikidata.ts` (depends on T026)
-- [ ] T029 [P] [US1] Implement `guessCandidates` and `candidatesFor` in `src/website/candidates.ts` and the excluded sites in `src/website/excluded-sites.ts`
+- [ ] T029 [P] [US1] Implement `guessCandidates`, following research.md "Guessing websites from the legal name", and `candidatesFor` in `src/website/candidates.ts` and the excluded sites in `src/website/excluded-sites.ts`
 - [ ] T030 [US1] Implement the verification rules (FR-005) and how candidates combine into one result in `src/website/verify.ts` (depends on T018, T029)
 - [ ] T031 [US1] Implement the import of a new canton in one transaction, setting `companies.in_liquidation`, `companies.registered` and `companies.website_due` as defined in data-model.md, in `src/store/companies.ts` and `src/pipeline/import.ts` (depends on T015)
 - [ ] T032 [US1] Implement storing website results in `src/store/results.ts`, following data-model.md for `website_results.outcome`, `website_results.candidate_source`, `website_results.evidence_rule` and `website_results.failed_reason` (depends on T015)

@@ -89,16 +89,30 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
 
 ## Guessing websites from the legal name
 
-- **Decision**: `guessCandidates(legalName)` returns at most 9 home page addresses, in this order:
-  1. Remove the liquidation suffix and legal-form words (AG, SA, GmbH, Sàrl, S.à r.l., Sagl, Ltd, LLC, Inc, KlG, KG, &
-     Co., Genossenschaft, Société coopérative, Stiftung, Fondation, Verein, Association, Einzelunternehmen) and anything
-     after the first comma or opening parenthesis.
-  2. Transliterate (ä → ae, ö → oe, ü → ue, ß → ss, other diacritics removed, & → "und") and lower-case. Keep letters
-     and digits.
-  3. Make up to three labels: all words joined ("mustermetallbau"), all words with hyphens ("muster-metallbau") and the
-     whole legal name with hyphens, legal form included ("muster-metallbau-ag"). Duplicates and labels longer than 63
-     characters are dropped.
-  4. Combine each label with `.ch`, `.swiss` and `.com`, in that order, `.ch` labels first.
+- **Decision**: `guessCandidates(company)` returns at most 30 home page addresses:
+  1. **Name**: remove the liquidation suffix and legal-form words (AG, SA, GmbH, Sàrl, S.à r.l., Sagl, Ltd, LLC, Inc,
+     KlG, KG, & Co., Genossenschaft, Société coopérative, Stiftung, Fondation, Verein, Association,
+     Einzelunternehmen) and anything after the first comma or opening parenthesis.
+  2. **Letters**: lower-case, keep letters and digits. Two spellings: "long" (ä → ae, ö → oe, ü → ue) and "plain"
+     (ä → a, ö → o, ü → u). In both, ß → ss and other diacritics are removed.
+  3. **"&"**: replaced by "und", "et", "e", "and" and nothing, in that order.
+  4. **Full labels**, in this order: the long spelling with each "&" word, joined ("mustermetallbau") and then
+     hyphenated ("muster-metallbau"); the long spelling hyphenated with the legal form, "&" as "und"
+     ("muster-metallbau-ag"); the plain spelling with each "&" word, joined and then hyphenated.
+  5. **Short labels**, in this order: the name without the words of the company's municipality or locality (a canton
+     in parentheses, as in "Wald (ZH)", is ignored); the name without its last word. Each in the long and then the
+     plain spelling, joined and then hyphenated, "&" as "und". An "&" left at the end is removed. A one-word name has
+     no short labels, and labels under 3 characters are dropped.
+  6. **Addresses**, in this order: all full labels on `.ch`; the first three full labels on `.swiss`, then on `.com`;
+     the short labels on `.ch`. Duplicates and labels over 63 characters are dropped before counting, and the list is
+     cut at 30.
+
+  | Company in Schaffhausen          | Addresses | Examples, in order                                                                                                                            |
+  | -------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Refline AG                       | 6         | `refline.ch`, `refline-ag.ch`, `refline.swiss`, `refline-ag.swiss`, `refline.com`, `refline-ag.com` (all)                                     |
+  | Müller Metallbau Schaffhausen AG | 15        | first `muellermetallbauschaffhausen.ch`; last four `muellermetallbau.ch`, `mueller-metallbau.ch`, `mullermetallbau.ch`, `muller-metallbau.ch` |
+  | Dupont & Fils SA                 | 18        | first `dupontundfils.ch`, `dupont-und-fils.ch`, `dupontetfils.ch`, `dupont-et-fils.ch`; last `dupont.ch`                                      |
+  | Müller & Söhne Metallbau AG      | 30 (cut)  | first `muellerundsoehnemetallbau.ch`; last `mullerundsohne.ch`                                                                                |
 
   Each address is `https://<label>.<tld>/`. A host without DNS records is skipped without counting as a page. A host
   whose HTTPS connection is refused or fails the TLS handshake is tried once more over `http://`.
@@ -106,7 +120,7 @@ official website)` pair, about 3,200 rows, and keeps them in memory, keyed by th
 - **Order of candidates**: Wikidata's websites first, then the guesses. The search stops at the first verified website,
   or when the page budget is used up.
 - **Rationale**: Most Swiss SME websites use the company's name on `.ch`. Every candidate must pass the verification
-  rules, so a wrong guess costs page visits, not accuracy.
+  rules, so a wrong guess costs page visits, not accuracy. Addresses that don't exist cost only a DNS lookup. Short names are more likely to belong to someone else, so they come last and can't use up the pages of better guesses.
 - **Alternatives considered**: Search engines and paid APIs are excluded by the user. Certificate transparency logs and
   DNS zone data were not allowed by the user's answer.
 

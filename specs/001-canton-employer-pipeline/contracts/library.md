@@ -224,11 +224,17 @@ export interface Candidate {
   source: CandidateSource;
 }
 
-/** Home page addresses guessed from the legal name, in the order of research.md. */
-export function guessCandidates(legalName: string): string[];
+/** What the guesses are made from. The places are removed from the name for the short guesses. */
+export interface CompanyName {
+  legalName: string;
+  municipalityName: string;
+  locality: string | null;
+}
+/** At most 30 home page addresses guessed from the legal name, in the order of research.md. */
+export function guessCandidates(company: CompanyName): string[];
 /** Wikidata's websites for the UID first, then guesses; duplicates (same host and path) removed. */
 export function candidatesFor(
-  company: { uid: string | null; legalName: string },
+  company: CompanyName & { uid: string | null },
   websites: ReadonlyMap<string, readonly string[]>,
 ): Candidate[];
 

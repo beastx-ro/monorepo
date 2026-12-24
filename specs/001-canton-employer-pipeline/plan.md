@@ -20,13 +20,13 @@ output), [contracts/library.md](./contracts/library.md) (exported functions and 
 
 ## Decisions from the user's answers
 
-| Topic             | Decision                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| Data store        | Postgres through `pg`; a Postgres 18 service is added to `.github/workflows/ci.yml` (approved; see below) |
-| Candidate sources | Wikidata P856 for the company's UID (P4829), and guesses from the legal name on `.ch`, `.swiss`, `.com`   |
-| Structure         | one package, `packages/employer-directory`: pipeline code with the command line on top                    |
-| Crawler identity  | `beastx-employer-directory/<version> (+https://github.com/beastx-ro/monorepo)`                            |
-| Budget            | free endpoints only: LINDAS, Wikidata Query Service, company websites; no API keys, no paid services      |
+| Topic             | Decision                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data store        | Postgres through `pg`; a Postgres 18 service is added to `.github/workflows/ci.yml` (approved; see below)                                    |
+| Candidate sources | Wikidata P856 for the company's UID (P4829), and guesses from the legal name, in several spellings and shortened, on `.ch`, `.swiss`, `.com` |
+| Structure         | one package, `packages/employer-directory`: pipeline code with the command line on top                                                       |
+| Crawler identity  | `beastx-employer-directory/<version> (+https://github.com/beastx-ro/monorepo)`                                                               |
+| Budget            | free endpoints only: LINDAS, Wikidata Query Service, company websites; no API keys, no paid services                                         |
 
 ## Technical Context
 
@@ -258,7 +258,7 @@ Decisions the spec and the user's answers didn't settle. Each is described in re
 
 1. A redirect chain counts as one page; robots.txt doesn't count; the website search leaves at least 2 of the 10 pages
    for the career search.
-2. Up to 9 guessed addresses: three name variants on `.ch`, `.swiss`, `.com`; HTTPS first, HTTP if HTTPS is refused.
+2. Up to 30 guessed addresses: the full name with different words for "&" and both umlaut spellings, then the name without its place or last word (approved by the user; research.md has the order); HTTPS first, HTTP if HTTPS is refused.
 3. "No UID at all" and "only other companies' UIDs" are judged over all checked pages of one candidate.
 4. A candidate that failed for a temporary reason makes the website check "failed" unless another candidate is
    verified or a group website.

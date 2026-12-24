@@ -1,0 +1,49 @@
+{
+  "companies": [
+    {
+      "registerId": "1",
+      "uid": "CHE000000001",
+      "legalName": "Quarzwerk AG",
+      "legalFormCode": "0106",
+      "legalFormName": "Aktiengesellschaft",
+      "street": "Musterweg 7",
+      "postcode": "8200",
+      "locality": "Schaffhausen",
+      "municipalityId": "2939",
+      "municipalityName": "Schaffhausen",
+      "canton": "SH",
+      "purpose": null
+    }
+  ],
+  "websites": [["CHE000000001", ["https://employer.example/"]]],
+  "sites": {
+    "employer.example": {
+      "pages": {
+        "/": {
+          "body": "CHE-000.000.001 <a href=\"/vacancies\">Careers</a>"
+        },
+        "/vacancies": {
+          "body": "We have no current openings."
+        }
+      }
+    },
+    "quarzwerk.ch": {
+      "addresses": []
+    },
+    "quarzwerk.swiss": {
+      "addresses": []
+    },
+    "quarzwerk.com": {
+      "addresses": []
+    },
+    "quarzwerk-ag.ch": {
+      "addresses": []
+    },
+    "quarzwerk-ag.swiss": {
+      "addresses": []
+    },
+    "quarzwerk-ag.com": {
+      "addresses": []
+    }
+  }
+}

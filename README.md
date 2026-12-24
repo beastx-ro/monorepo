@@ -115,7 +115,8 @@ it installed.
 ## Layout
 
 ```text
-packages/        # libraries and apps (pnpm workspace packages); workflow/ runs the roles
+packages/        # libraries and apps (pnpm workspace packages); workflow/ runs the roles,
+                 # employer-directory/ builds the directory of Swiss employers
 tools/verify.sh  # what `pnpm verify` runs
 specs/           # one folder per feature: spec, plan and tasks (Spec Kit)
 .agents/         # skills, roles/ (instructions per role), agents.json (who runs each role)

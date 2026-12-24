@@ -80,7 +80,7 @@ The Spec Kit commands (`/speckit-specify`, `/speckit-plan` and so on) can also b
 To upgrade, on a branch with no uncommitted changes:
 
 ```sh
-git log --oneline master -- .specify ':!.specify/memory/constitution.md' '.agents/skills/speckit-*'   # only Spec Kit installs
+git log --oneline -- .specify ':!.specify/memory/constitution.md' '.agents/skills/speckit-*'   # only Spec Kit installs
 uv tool install --force specify-cli==<version>   # and update SPECIFY_VERSION in post-create.sh
 specify init --here --force --integration claude --script sh --non-interactive
 git diff   # Spec Kit's files only; the constitution, specs/ and our skills should be untouched

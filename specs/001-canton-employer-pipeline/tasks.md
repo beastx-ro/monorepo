@@ -20,7 +20,7 @@
 
 - [ ] T001 (tests role) Generate the project with the two Nx generators in plan.md "Generating the project", delete the sample code, and set up `package.json`, `tsconfig.lib.json`, `tsconfig.spec.json`, `vitest.config.mts` and `playwright.config.ts` as described there
 - [ ] T002 (tests role) Add the dependencies `pg`, `cheerio`, `robots-parser` and `ipaddr.js` and the development dependency `@types/pg` to `package.json`, and update the lockfile
-- [ ] T003 (coordinator) Add the Postgres 18 service and the `PG*` variables to `.github/workflows/ci.yml` exactly as in plan.md "Needs a human look"
+- [x] T003 (coordinator) Add the Postgres 18 service and the `PG*` variables to `.github/workflows/ci.yml` exactly as in plan.md "Needs a human look"
 
 ---
 

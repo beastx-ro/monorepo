@@ -15,6 +15,7 @@
 - Q: If a subsidiary appears only on its parent group's site, does that site count as its verified website? → A: Yes, as a separate "group website" result, if it shows the subsidiary's legal name together with its postcode. Career pages are looked for and the summary counts these separately.
 - Q: Are companies in liquidation checked for websites and career pages? → A: No. They are imported and marked "in liquidation", but not checked. They are left out of the coverage percentages and their number is shown separately.
 - Q: Does a company keep its last good result when a recheck fails for a temporary reason? → A: Yes, with its original date and the failed recheck recorded next to it. The next run tries again. A completed check always replaces the old result, even if it finds nothing.
+- Q: Is a spreadsheet export needed? → A: No. The results stay in the database, and the summary shows the coverage.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -58,19 +59,17 @@ For each company with a verified or group website, the system finds the career p
 
 ---
 
-### User Story 3 - See and use the results (Priority: P3)
+### User Story 3 - See the coverage (Priority: P3)
 
-The maintainer sees a summary of how much of the canton was covered and exports the employers, optionally filtered, to inspect them or check them by hand.
+The maintainer sees a summary of how much of the canton was covered.
 
 **Why this priority**: The team needs the results to judge quality and decide what to build next, but they are only useful once Stories 1 and 2 fill them.
 
-**Independent Test**: With stored results, open the summary and export with and without filters, and compare both with the stored results.
+**Independent Test**: With stored results, open the summary and compare it with the stored results.
 
 **Acceptance Scenarios**:
 
 1. **Given** a canton that has been processed, **When** the maintainer asks for its summary, **Then** they see the number of companies, and the number and share with a verified website, a group website, an unverified website, no website, a career page and each recruitment platform, plus the number not yet checked and the number of failed checks by reason. Companies in liquidation are shown as a separate number and left out of the shares.
-2. **Given** a canton that has been processed, **When** the maintainer exports it, **Then** they get a spreadsheet file with one row per company, including those without a website or career page and those in liquidation (marked as such), with its register details, results, evidence and check dates.
-3. **Given** the filters municipality, legal form, website result, career page result and recruitment platform, **When** the maintainer exports with one or more of them, **Then** only the companies matching all of them are included.
 
 ---
 
@@ -85,7 +84,7 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 **Acceptance Scenarios**:
 
 1. **Given** a run that was interrupted, **When** the maintainer runs the same canton again, **Then** it continues with the companies not yet checked and doesn't repeat completed checks.
-2. **Given** a processed canton and a register with new, changed and removed companies, **When** the maintainer runs it again, **Then** new companies are added and checked, changed details are updated, and removed companies are kept but marked "no longer registered" and left out of summaries and exports.
+2. **Given** a processed canton and a register with new, changed and removed companies, **When** the maintainer runs it again, **Then** new companies are added and checked, changed details are updated, and removed companies are kept but marked "no longer registered" and left out of summaries.
 3. **Given** a processed canton, **When** the maintainer asks for a full recheck, **Then** every registered company that isn't in liquidation is checked again, and each completed check replaces the old result, even if it finds nothing.
 4. **Given** a company whose legal name or postcode changed in the register, and which isn't in liquidation, **When** the canton is run again, **Then** its website and career page are checked again.
 5. **Given** a company with a stored result from a completed check, **When** a recheck fails, for example because the website times out, **Then** the stored result and its date are kept, the failed recheck is recorded with its date and reason, and the next run tries again.
@@ -118,8 +117,8 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 - **FR-009**: The system MUST store the outcome of every check with its date and, when it failed, the reason. A failed check MUST NOT replace the result of a completed one.
 - **FR-010**: The system MUST identify itself as an automated visitor, respect websites' crawling rules, visit a website at most once per second, visit at most 10 pages per company and give up on a page after 10 seconds.
 - **FR-011**: The system MUST resume interrupted runs, retry failed checks on the next run and recheck everything on request, as described in Story 4.
-- **FR-012**: Users MUST be able to see a coverage summary per canton and export its companies as a spreadsheet file, with the filters in Story 3.
-- **FR-013**: Summaries and exports MUST name the commercial register as the source of the company data.
+- **FR-012**: Users MUST be able to see a coverage summary per canton, as described in Story 3.
+- **FR-013**: Summaries MUST name the commercial register as the source of the company data.
 - **FR-014**: The system MUST NOT store page contents, or contact details or names of people found on websites.
 - **FR-015**: The system MUST show progress during a run: companies done, companies left and failures.
 
@@ -150,4 +149,4 @@ A run over a whole canton takes hours. The maintainer can interrupt it and conti
 - The register doesn't say whether a company has employees, so the results include companies that will never hire, such as holding companies.
 - There is no target for the share of websites found, because free methods haven't been measured on this data. The first run provides that number.
 - Company names in the register can contain people's names, as with sole proprietorships. Results stay in the team's own environment, and none are committed to the public repository.
-- Out of scope: a website or public search, extracting or monitoring job openings, scheduled runs, industry and company size, paid lookups, running websites' scripts in a browser and integration with First 2 Apply.
+- Out of scope: a website or public search, exporting or filtering the results, extracting or monitoring job openings, scheduled runs, industry and company size, paid lookups, running websites' scripts in a browser and integration with First 2 Apply.
